@@ -1,36 +1,40 @@
-# Car License Plate Detection
+Car License Plate Detection
 
-## Project Overview
-Brief description of the problem and proposed solution.
+Project Overview
 
-## Problem Statement
-Explain the challenge of detecting car license plates
-under different image conditions.
+A classical Digital Image Processing project focused on detecting and localizing vehicle license plates in photographs using image-processing techniques, without machine learning or character recognition (OCR).
 
-## Project Objectives
-- Detect license plates in vehicle images.
-- Study the effects of noise, illumination, blur, and resolution.
-- Compare image-processing pipelines.
-- Evaluate detection performance.
+Objectives
 
-## Dataset
-Describe the dataset, images, annotations, and source.
+* Detect and localize license plates using bounding boxes.
+* Investigate the effects of image imperfections on detection performance.
+* Develop and compare different image-processing pipelines.
+* Evaluate detection accuracy and analyze failure cases.
 
-## Proposed Methodology
-Describe the planned image-processing methods and pipelines.
+Methodology
 
-## Evaluation Metrics
-- Intersection over Union (IoU)
-- Precision
-- Recall
-- Mean Squared Error (MSE)
-- Peak Signal-to-Noise Ratio (PSNR)
+The project uses Python, NumPy, OpenCV, and scikit-image to implement and compare two baseline methods and three progressively developed detection pipelines. Techniques include image enhancement, filtering, edge detection, thresholding, frequency-domain processing, and morphological operations.
 
-## Team Members
-List team members and their assigned roles.
+Evaluation
 
-## Project Structure
-Describe the planned repository folders.
+Performance will be evaluated using IoU, precision, recall, count error, and processing time. Experiments will also investigate image degradation, resolution, parameter selection, and pipeline robustness.
+
+Dataset
+
+Car License Plate Detection dataset from Kaggle.
+
+Technologies
+
+Python · NumPy · OpenCV · scikit-image · Jupyter Notebook · GitHub
+
+Deliverables
+
+GitHub Repository · Technical Report · Presentation · Live Demo
+
+⸻
+
+CSE281 – Digital Image Processing
+Alamein International University · Faculty of Computer Science & Engineering
 
 ## Expected Deliverables
 - GitHub repository
