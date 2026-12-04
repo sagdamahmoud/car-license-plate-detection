@@ -1,0 +1,17 @@
+data/raw/
+data/images/
+data/annotations/
+*.zip
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+.env
+kaggle.json
+experiments/figures/tmp/
+report/*.aux
+report/*.log
+report/*.fls
+report/*.fdb_latexmk
+report/*.out
+output.png
+.pytest_cache/
