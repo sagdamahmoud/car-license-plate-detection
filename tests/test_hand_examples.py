@@ -124,3 +124,16 @@ def test_m4_char_transitions():
     # middle rows 1 and 2; each row changes 8 times
     assert mo.char_transitions(crop) == 8.0
     assert mo.char_transitions(np.full((4, 9), 100, np.uint8)) == 0.0
+
+
+def test_m4_otsu_separability():
+    two = np.array([[0, 0, 200, 200]] * 2, np.uint8)  # two levels -> eta = 1
+    assert np.isclose(mo.otsu_separability(two), 1.0)
+    ramp = np.arange(256, dtype=np.uint8).reshape(16, 16)  # uniform -> eta = 0.75
+    assert abs(mo.otsu_separability(ramp) - 0.75) < 0.01
+
+
+def test_m4_boundary_extraction():
+    # 3x3 block: erosion leaves the centre, so the boundary is the 8-pixel ring
+    b = mo.boundary(SQUARE)
+    assert b.sum() == 8 and not b[2, 2] and b[1, 1]

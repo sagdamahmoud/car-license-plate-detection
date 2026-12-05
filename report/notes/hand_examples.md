@@ -180,3 +180,14 @@ border; (2, 2) cannot be reached, so it is a hole and becomes object → **9 pix
 A 4 × 9 crop of vertical stripes 255, 0, 255, …, 255. Otsu splits 0 / 255; the middle
 half of the rows (rows 1 and 2) each change value **8 times** → score **8.0**. A uniform
 crop gives **0**. A real 7-character plate gives about 14 to 20 (dev median 18).
+
+### 14. Boundary extraction `morphology.boundary` (Week 13, plate outline in the demo)
+
+β(A) = A − (A ⊖ B) with a 3×3 square B. For the 3×3 block of example 9, the erosion keeps
+only the centre, so the boundary is the block minus its centre: **the 8-pixel ring**.
+
+### 15. Otsu separability `morphology.otsu_separability` (Week 13, fix 3)
+
+η = σ²_B / σ²_T at the Otsu threshold. A crop with only two gray levels (0 and 200, half
+each): all variance is between the classes → **η = 1**. A uniform ramp 0…255: splitting at
+the middle gives σ²_B = ¼·128² ≈ 4096 of σ²_T = (256² − 1)/12 ≈ 5461 → **η ≈ 0.75**.

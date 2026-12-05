@@ -163,7 +163,44 @@ def plate_score(gray, box, score="trans_contrast"):
     x1, y1, x2, y2 = box
     crop = gray[y1:y2, x1:x2]
     t = char_transitions(crop)
+    if score == "trans_contrast_eta":
+        return t * float(crop.std()) * otsu_separability(crop)
     return t * float(crop.std()) if score == "trans_contrast" else t
+
+
+def otsu_separability(crop):
+    """Otsu's effectiveness eta = between-class variance / total variance, in [0, 1].
+
+    A plate has two clean gray levels (characters, background) -> eta near 1;
+    texture (foliage, grille, windows) spreads over many levels -> lower eta.
+    """
+    from src.segmentation import otsu_threshold
+    v = crop.astype(np.float64)
+    total = v.var()
+    if total == 0:
+        return 0.0
+    fg = v > otsu_threshold(crop)
+    w1 = fg.mean()
+    if w1 in (0.0, 1.0):
+        return 0.0
+    return float(w1 * (1 - w1) * (v[fg].mean() - v[~fg].mean()) ** 2 / total)
+
+
+def _filled_extent(mask, c):
+    """Extent of ONE object after filling its holes (fix of Week 13, W13-T5).
+
+    A plate often becomes a ring (frame + joined characters) whose pixels cover less
+    than half of its box; filled, it is a near-solid rectangle. Only this object is
+    filled (inside its own box), so the other objects are not changed.
+    """
+    from scipy import ndimage
+    x, y, w, h = c["x"], c["y"], c["w"], c["h"]
+    crop = mask[y:y + h, x:x + w] > 0
+    lab, _ = ndimage.label(crop, structure=np.ones((3, 3)))
+    # the object is the label at its own first pixel (largest label in the crop)
+    ids, counts = np.unique(lab[lab > 0], return_counts=True)
+    obj = lab == ids[np.argmax(counts)]
+    return float(ndimage.binary_fill_holes(obj).sum()) / (w * h)
 
 
 def candidates(masks, img_shape, cfg):
@@ -177,6 +214,8 @@ def candidates(masks, img_shape, cfg):
         for c in components(m):
             x, y, w, h = c["x"], c["y"], c["w"], c["h"]
             frac, aspect, extent = w * h / img_area, w / h, c["area"] / (w * h)
+            if cfg.get("extent_filled", False) and extent < cfg["min_extent"]:
+                extent = _filled_extent(m, c)
             if not cfg["min_area_frac"] <= frac <= cfg["max_area_frac"]:
                 continue
             if not cfg["aspect_min"] <= aspect <= cfg["aspect_max"]:
@@ -206,3 +245,10 @@ def select_plate_multi(masks, gray, edges, cfg):
         if s > best_s:
             best, best_s = b, s
     return best, boxes
+
+
+def boundary(mask, se=None):
+    """Boundary extraction: beta(A) = A minus (A eroded by B), 3x3 square B by default."""
+    a = mask > 0
+    se = np.ones((3, 3), bool) if se is None else se
+    return a & ~erode(a, se)
