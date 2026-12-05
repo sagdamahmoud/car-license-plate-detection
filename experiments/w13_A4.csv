@@ -1,0 +1,7 @@
+ablation,question,variant,params,mean_iou,std_over_seeds,det_rate,ms_per_image
+A4,"Sobel-x or LoG, and which threshold?",Sobel-x + fixed t=100,"edge=sobel_x, threshold=fixed, t=100",0.3667034421157065,,0.41914191419141916,8.627152696369581
+A4,"Sobel-x or LoG, and which threshold?",Sobel-x + Otsu,edge=sobel_x,0.39443653753138896,,0.46864686468646866,10.398109016501705
+A4,"Sobel-x or LoG, and which threshold?",Sobel-x + adaptive,"edge=sobel_x, threshold=adaptive",0.24751140631075355,,0.28052805280528054,5.626697627062662
+A4,"Sobel-x or LoG, and which threshold?",LoG + fixed t=100,"edge=log, threshold=fixed, t=100",0.35784231575309783,,0.40594059405940597,9.704116138613898
+A4,"Sobel-x or LoG, and which threshold?",LoG + Otsu,edge=log,0.32745677933562206,,0.3795379537953795,9.231155887788805
+A4,"Sobel-x or LoG, and which threshold?",LoG + adaptive,"edge=log, threshold=adaptive",0.0006391363217603021,,0.0,4.306544128712931
