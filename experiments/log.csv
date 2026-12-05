@@ -269,3 +269,9 @@ R0267,2026-12-04,M1,C,final-choice,C + median 3x3 pre-filter,prefilter=median,0,
 R0268,2026-12-04,M1,C,final-choice,C + Hough line removal 0.6H,remove_lines=0.6,0,dev,303,8.57,0.3944,0.4686,,final-choice (noisy columns in w13_final_candidates.csv)
 R0269,2026-12-04,M1,C,final-choice,C + row linking 8 px,link_gap=8,0,dev,303,14.52,0.3944,0.4686,,final-choice (noisy columns in w13_final_candidates.csv)
 R0270,2026-12-04,M1,C,final-choice,C with frequency Butterworth D0=20%,"smooth=frequency, freq_kind=butterworth, d0_frac=0.2",0,dev,303,15.76,0.3941,0.4686,,final-choice (noisy columns in w13_final_candidates.csv)
+R0271,2026-12-04,M4,baseline_trivial,full,baseline_trivial,/home/claude/work/lpd/configs/baseline_trivial.yaml,0,test,130,0.11,0.0762,0.0538,,evaluation on test
+R0272,2026-12-04,M4,baseline_simple,full,baseline_simple,/home/claude/work/lpd/configs/baseline_simple.yaml,0,test,130,0.13,0.0807,0.0538,,evaluation on test
+R0273,2026-12-04,M4,pipeline_a,full,pipeline_a,/home/claude/work/lpd/configs/pipeline_a.yaml,0,test,130,0.43,0.1194,0.1231,,evaluation on test
+R0274,2026-12-04,M4,pipeline_b,full,pipeline_b,/home/claude/work/lpd/configs/pipeline_b.yaml,0,test,130,0.54,0.1047,0.1077,,evaluation on test
+R0275,2026-12-04,M4,pipeline_c,full,pipeline_c,/home/claude/work/lpd/configs/pipeline_c.yaml,0,test,130,1.23,0.3081,0.3385,,evaluation on test
+R0276,2026-12-04,M4,final,full,final,/home/claude/work/lpd/configs/final.yaml,0,test,130,1.19,0.3081,0.3385,,evaluation on test
