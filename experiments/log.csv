@@ -215,3 +215,14 @@ R0213,2026-12-03,M4,C,morphology,+ remove objects < 30 px,min_area=30,0,dev,303,
 R0214,2026-12-03,M4,C,morphology,no opening,open_size=0,0,dev,303,2.11,0.3892,0.4521,,study:morph_steps
 R0215,2026-12-03,M4,C,morphology,opening 5x5,open_size=5,0,dev,303,2.41,0.3444,0.4125,,study:morph_steps
 R0216,2026-12-03,M4,C,morphology,"no morphology (closing off, opening off)","closings=[None], open_size=0",0,dev,303,1.2,0.0339,0.0066,,study:morph_steps
+R0217,2026-12-04,M2,C,enhancement,without (reference),reference,0,dev,303,20.73,0.3944,0.4686,,ablation:A1 does histogram equalization help?
+R0218,2026-12-04,M2,C,enhancement,with equalization,enhance=equalize,0,dev,303,2.81,0.3446,0.3993,,ablation:A1 does histogram equalization help?
+R0219,2026-12-04,M2,C,restoration,"noisy, no pre-filter",reference,0,dev,303,3.27,0.3545,0.4257,,ablation:A2 mean or median under salt-and-pepper p=0.05?
+R0220,2026-12-04,M2,C,restoration,"noisy, no pre-filter",reference,1,dev,303,3.27,0.3139,0.3894,,ablation:A2 mean or median under salt-and-pepper p=0.05?
+R0221,2026-12-04,M2,C,restoration,"noisy, no pre-filter",reference,2,dev,303,3.27,0.2978,0.3531,,ablation:A2 mean or median under salt-and-pepper p=0.05?
+R0222,2026-12-04,M2,C,restoration,noisy + mean 3x3,prefilter=mean,0,dev,303,3.09,0.3332,0.3762,,ablation:A2 mean or median under salt-and-pepper p=0.05?
+R0223,2026-12-04,M2,C,restoration,noisy + mean 3x3,prefilter=mean,1,dev,303,3.09,0.3269,0.3762,,ablation:A2 mean or median under salt-and-pepper p=0.05?
+R0224,2026-12-04,M2,C,restoration,noisy + mean 3x3,prefilter=mean,2,dev,303,3.09,0.3513,0.4257,,ablation:A2 mean or median under salt-and-pepper p=0.05?
+R0225,2026-12-04,M2,C,restoration,noisy + median 3x3,prefilter=median,0,dev,303,3.0,0.3505,0.4026,,ablation:A2 mean or median under salt-and-pepper p=0.05?
+R0226,2026-12-04,M2,C,restoration,noisy + median 3x3,prefilter=median,1,dev,303,3.0,0.3416,0.3927,,ablation:A2 mean or median under salt-and-pepper p=0.05?
+R0227,2026-12-04,M2,C,restoration,noisy + median 3x3,prefilter=median,2,dev,303,3.0,0.3526,0.4059,,ablation:A2 mean or median under salt-and-pepper p=0.05?
