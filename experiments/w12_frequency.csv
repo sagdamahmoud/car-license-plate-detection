@@ -1,0 +1,10 @@
+study,method,params,mean_iou,det_rate,ms_per_image
+frequency,ideal D0=5%,"smooth=frequency, freq_kind=ideal, d0_frac=0.05, freq_order=2",0.13471573826657118,0.11551155115511551,33.04125111881239
+frequency,ideal D0=10%,"smooth=frequency, freq_kind=ideal, d0_frac=0.1, freq_order=2",0.3053339097656126,0.3564356435643564,30.856179224422316
+frequency,ideal D0=20%,"smooth=frequency, freq_kind=ideal, d0_frac=0.2, freq_order=2",0.39046836047583267,0.45874587458745875,34.63907953465369
+frequency,butterworth D0=5%,"smooth=frequency, freq_kind=butterworth, d0_frac=0.05, freq_order=2",0.16323476124953712,0.1716171617161716,45.98870935973591
+frequency,butterworth D0=10%,"smooth=frequency, freq_kind=butterworth, d0_frac=0.1, freq_order=2",0.33526815259246917,0.38283828382838286,38.550965620461824
+frequency,butterworth D0=20%,"smooth=frequency, freq_kind=butterworth, d0_frac=0.2, freq_order=2",0.3940956929648208,0.46864686468646866,40.47050232013206
+frequency,gaussian D0=5%,"smooth=frequency, freq_kind=gaussian, d0_frac=0.05, freq_order=2",0.2168068718938584,0.22442244224422442,40.37029667986767
+frequency,gaussian D0=10%,"smooth=frequency, freq_kind=gaussian, d0_frac=0.1, freq_order=2",0.35613117410803913,0.40264026402640263,36.58861399669987
+frequency,gaussian D0=20%,"smooth=frequency, freq_kind=gaussian, d0_frac=0.2, freq_order=2",0.38019757470798016,0.44554455445544555,37.3868077887791
