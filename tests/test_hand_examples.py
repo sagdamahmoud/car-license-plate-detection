@@ -6,6 +6,7 @@ import numpy as np
 
 from src import data
 from src import enhancement as enh
+from src import morphology as mo
 from src import restoration as rest
 from src import segmentation as seg
 
@@ -83,3 +84,43 @@ def test_m3_dft_2x2_and_filter_values():
     assert fr.ideal_lowpass(shape, 4)[8, 12] == 1.0
     assert np.isclose(fr.butterworth_lowpass(shape, 4, 2)[8, 12], 0.5)
     assert np.isclose(fr.gaussian_lowpass(shape, 4)[8, 12], np.exp(-0.5))  # 0.607
+
+
+# ------------------------------------------------------------------ M4
+SQUARE = np.zeros((5, 5), bool)
+SQUARE[1:4, 1:4] = True
+
+
+def test_m4_erode_dilate_5x5():
+    se = np.ones((3, 3), bool)
+    assert mo.erode(SQUARE, se).sum() == 1 and mo.erode(SQUARE, se)[2, 2]
+    assert mo.dilate(SQUARE, se).all()  # the 3x3 block grows to the full 5x5
+
+
+def test_m4_closing_joins_strokes_opening_removes_them():
+    row = np.array([[1, 0, 1, 0, 1]], bool)
+    se = np.ones((1, 3), bool)
+    assert mo.closing(row, se).tolist() == [[True] * 5]
+    assert mo.opening(row, se).tolist() == [[False] * 5]
+
+
+def test_m4_hole_filling_ring():
+    ring = SQUARE.copy()
+    ring[2, 2] = False
+    assert mo.fill_holes(ring).sum() == 9 and mo.fill_holes(ring)[2, 2]
+
+
+def test_m4_labelling_8_vs_4_connectivity():
+    b = np.array([[1, 1, 0, 0, 0], [1, 1, 0, 0, 0], [0, 0, 1, 0, 0],
+                  [0, 0, 0, 1, 1], [0, 0, 0, 1, 1]], np.uint8)
+    n, lab = mo.label_components(b)  # 8-connected: diagonals join -> 1 object
+    assert n == 2 and np.bincount(lab.ravel())[1] == 9
+    n4, _ = cv2.connectedComponents(b, connectivity=4)  # 4-connected: 3 objects
+    assert n4 == 4
+
+
+def test_m4_char_transitions():
+    crop = np.tile(np.array([255, 0] * 4 + [255], np.uint8), (4, 1))  # 4 x 9 stripes
+    # middle rows 1 and 2; each row changes 8 times
+    assert mo.char_transitions(crop) == 8.0
+    assert mo.char_transitions(np.full((4, 9), 100, np.uint8)) == 0.0
