@@ -1,0 +1,9 @@
+# Pipeline B: A + smoothing + Sobel-x + Otsu + row edge linking
+width: 400
+enhance: none
+smooth: gaussian
+ksize: 5
+edge: sobel_x
+threshold: otsu
+link_gap: 8
+select: largest

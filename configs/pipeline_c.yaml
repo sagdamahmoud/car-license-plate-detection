@@ -1,0 +1,25 @@
+# Pipeline C: B's front end + morphological grouping + selection by area, shape and
+# character transitions. REFERENCE configuration for the one-factor-at-a-time studies
+# of Week 12 (each study changes one key and keeps all the others).
+# aspect/area limits = 5th-95th percentiles of the dev GT boxes at W = 400 (W10-T8).
+width: 400
+enhance: none
+smooth: gaussian
+ksize: 5
+edge: sobel_x
+edge_norm: p99.5          # divide |Gx| by its 99.5th percentile, clip at 255
+threshold: otsu
+thresh_mult: [1.0, 1.5, 2.0]   # candidates at 3 threshold levels (t, 1.5t, 2t)
+closings: [[9, 3], [17, 3], [31, 5]]  # 3 closing widths: plates are 22-204 px wide
+se_shape: rect
+open_size: 3
+order: close_open
+fill_holes: false
+min_area: 0
+select: rules
+score: trans_contrast     # char transitions x gray std inside the candidate
+min_area_frac: 0.0023
+max_area_frac: 0.146
+aspect_min: 1.39
+aspect_max: 5.0
+min_extent: 0.45
