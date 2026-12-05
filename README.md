@@ -28,13 +28,15 @@ passing area 0.23-14.6 %, aspect 1.39-5.0, extent >= 0.45 -> highest
 ## Team
 | Member | Name | GitHub | Package | Files |
 |---|---|---|---|---|
-| M1 | Habiba Ahmed | | Tech lead + data/baselines/pipelines | data.py, metrics.py, pipeline.py, evaluate.py |
-| M2 | Saja Ayman | | Enhancement + restoration | enhancement.py, restoration.py |
-| M3 | Sagda Mahmoud | | Frequency + segmentation | frequency.py, segmentation.py |
-| M4 | Haneen Ehab | | Morphology + selection, failures, demo | morphology.py, run_pipeline.py, app/ |
+| M1 | Habiba Ahmed | [habibaaaahmed](https://github.com/habibaaaahmed) | Tech lead + data/baselines/pipelines | data.py, metrics.py, pipeline.py, evaluate.py |
+| M2 | Saja Ayman | [sajaaymaan](https://github.com/sajaaymaan) | Enhancement + restoration | enhancement.py, restoration.py |
+| M3 | Sagda Mahmoud | [sagdamahmoud](https://github.com/sagdamahmoud) | Frequency + segmentation | frequency.py, segmentation.py |
+| M4 | Haneen Ehab | [haneenehabb](https://github.com/haneenehabb) | Morphology + selection, failures, demo | morphology.py, run_pipeline.py, app/ |
 
 ## Reproduce
 ```
+git clone https://github.com/sagdamahmoud/car-license-plate-detection
+cd car-license-plate-detection
 pip install -r requirements.txt
 python data/download.py                          # fetch images (not committed)
 pytest -q                                        # unit tests incl. 15 hand-worked examples
