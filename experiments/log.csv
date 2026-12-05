@@ -1,3 +1,11 @@
 run_id,date,author,pipeline,stage,method,params,seed,split,n_images,time_s,mean_iou,det_rate,psnr,notes
 R0001,2026-12-03,M1,baseline_trivial,full,global_t127+largest,width=400,0,dev,303,0.21,0.0601,0.0297,,W10-T4 baseline (group-aware split)
 R0002,2026-12-03,M1,baseline_simple,full,otsu+open3x3+largest,width=400,0,dev,303,0.24,0.0477,0.0198,,W10-T4 baseline (group-aware split)
+R0003,2026-12-03,M1,A,full,pipeline_a,configs/pipeline_a.yaml,0,dev,303,4.21,0.1401,0.1287,,study:pipelines
+R0004,2026-12-03,M1,B,full,pipeline_b,configs/pipeline_b.yaml,0,dev,303,1.18,0.1611,0.1683,,study:pipelines
+R0005,2026-12-03,M1,C,full,pipeline_c,configs/pipeline_c.yaml,0,dev,303,2.44,0.3944,0.4686,,study:pipelines
+R0006,2026-12-03,M1,C,design,0 first draft,"edge_norm=max, thresh_mult=[1.0], closings=[[17, 3]], score=density_extent",0,dev,303,0.5,0.1651,0.1881,,study:design
+R0007,2026-12-03,M1,C,design,1 + edge scale p99.5,"edge_norm=p99.5, thresh_mult=[1.0], closings=[[17, 3]], score=density_extent",0,dev,303,0.76,0.1701,0.2013,,study:design
+R0008,2026-12-03,M1,C,design,2 + transitions x contrast score,"edge_norm=p99.5, thresh_mult=[1.0], closings=[[17, 3]], score=trans_contrast",0,dev,303,1.09,0.2883,0.3531,,study:design
+R0009,2026-12-03,M1,C,design,3 + 3 threshold levels,"edge_norm=p99.5, thresh_mult=[1.0, 1.5, 2.0], closings=[[17, 3]], score=trans_contrast",0,dev,303,1.71,0.3373,0.4059,,study:design
+R0010,2026-12-03,M1,C,design,4 + 3 closing widths (reference),reference,0,dev,303,2.71,0.3944,0.4686,,study:design

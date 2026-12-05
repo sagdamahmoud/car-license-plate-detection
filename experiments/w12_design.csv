@@ -1,0 +1,6 @@
+study,method,params,mean_iou,det_rate,ms_per_image
+design,0 first draft,"edge_norm=max, thresh_mult=[1.0], closings=[[17, 3]], score=density_extent",0.1651097691722288,0.18811881188118812,1.6596556930694428
+design,1 + edge scale p99.5,"edge_norm=p99.5, thresh_mult=[1.0], closings=[[17, 3]], score=density_extent",0.17006010560781254,0.20132013201320131,2.5209300297027055
+design,2 + transitions x contrast score,"edge_norm=p99.5, thresh_mult=[1.0], closings=[[17, 3]], score=trans_contrast",0.2882809995232165,0.35313531353135313,3.6029441485150544
+design,3 + 3 threshold levels,"edge_norm=p99.5, thresh_mult=[1.0, 1.5, 2.0], closings=[[17, 3]], score=trans_contrast",0.3372931551514797,0.40594059405940597,5.645322488448878
+design,4 + 3 closing widths (reference),reference,0.39443653753138896,0.46864686468646866,8.952275646864862
