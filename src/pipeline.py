@@ -22,6 +22,24 @@ from src import morphology as mo
 from src import segmentation as seg
 
 
+def _prefilter(gray, cfg):
+    """Optional restoration before everything else (ablation A2, noisy inputs)."""
+    m, k = cfg.get("prefilter", "none"), cfg.get("prefilter_size", 3)
+    if m == "median":
+        return cv2.medianBlur(gray, k)  # = restoration.median_filter
+    if m == "mean":
+        return cv2.blur(gray, (k, k))  # = restoration.arithmetic_mean
+    if m != "none":
+        raise ValueError(m)
+    return gray
+
+
+def _remove_long_lines(binary, cfg):
+    """Ablation A7: Hough line removal, lines longer than remove_lines x image height."""
+    frac = cfg.get("remove_lines", 0)
+    return seg.remove_long_lines(binary, int(frac * binary.shape[0])) if frac else binary
+
+
 def _enhance(gray, cfg):
     """Point operation or grayscale morphology chosen by cfg['enhance']."""
     m = cfg.get("enhance", "none")
@@ -115,7 +133,7 @@ def _binaries(edges, cfg):
 
 def _clean(binary, cfg, close_wh):
     """Closing (w x h) + opening + hole filling + small-object removal, in cfg order."""
-    out = binary
+    out = _remove_long_lines(binary, cfg)
     if cfg.get("link_gap", 0) > 0:
         out = seg.link_rows(out, cfg["link_gap"])
     ops = []
@@ -173,7 +191,8 @@ def run_config(gray, cfg, return_stages=False):
         times[name] = times.get(name, 0.0) + 1000 * (time.perf_counter() - t0)
         return out
 
-    st["enhanced"] = timed("enhance", _enhance, gray, cfg)
+    st["restored"] = timed("restore", _prefilter, gray, cfg)
+    st["enhanced"] = timed("enhance", _enhance, st["restored"], cfg)
     st["smooth"] = timed("smooth", _smooth, st["enhanced"], cfg)
     st["edges"] = timed("edges", _edges, st["smooth"], cfg)
     binaries = timed("threshold", _binaries, st["edges"], cfg)

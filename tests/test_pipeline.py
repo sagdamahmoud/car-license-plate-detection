@@ -47,7 +47,8 @@ def test_study_options_run(scene):
                    {"threshold": "adaptive"}, {"order": "open_close"},
                    {"se_shape": "ellipse"}, {"edge": "roberts"},
                    {"enhance": "laplacian_sharpen"}, {"enhance": "gradient_sharpen"},
-                   {"link_gap": 8}):
+                   {"prefilter": "median"}, {"remove_lines": 0.4}, {"link_gap": 8},
+                   {"score": "trans_contrast_eta"}, {"extent_filled": True}):
         run_config(img, {**base, **change})
 
 
