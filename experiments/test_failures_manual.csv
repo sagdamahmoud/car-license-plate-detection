@@ -1,0 +1,37 @@
+image,scene_category,note
+Cars101,plate rejected by rules,clear rear plate; plate blob too wide (aspect > 5); copy of Cars24/Cars317/Cars84
+Cars103,several plates,traffic scene; 2 tiny plates (5 px tall)
+Cars106,several plates,collage of 4 cars
+Cars132,busy texture beats small plate,tree-lined street; 2 small plates
+Cars137,busy texture beats small plate,building facades and many cars; plate 10 px tall
+Cars146,several plates,traffic jam; 4 plates; bus window chosen
+Cars157,grille / badge / livery denser than plate,checkered racing stripe wins over the plate
+Cars188,busy texture beats small plate,street with buildings; plate 12 px tall
+Cars195,dummy or model-name plate,"plate shows the model name 'Ciaz'; grille chosen"
+Cars207,plate rejected by rules,cartoon drawing; plate + caption text form one wide blob
+Cars209,busy texture beats small plate,iron fence (periodic vertical bars) chosen
+Cars236,busy texture beats small plate,trees and parked cars; small plate
+Cars237,busy texture beats small plate,trees above the road chosen
+Cars24,plate rejected by rules,copy of Cars101
+Cars240,low gray-level contrast / dark,dark car at dusk; foliage chosen
+Cars258,low gray-level contrast / dark,dusk; plate tilted; merged with tail-light edges
+Cars28,low gray-level contrast / dark,dark car in rain; plate edges weak
+Cars281,low gray-level contrast / dark,green plate with light characters is nearly flat in gray; copy of Cars58
+Cars291,grille / badge / livery denser than plate,grille slats chosen; plate below the grille
+Cars307,plate rejected by rules,clear close-up plate; blob wider than the aspect limit
+Cars317,plate rejected by rules,copy of Cars101
+Cars331,busy texture beats small plate,mountain road; foliage chosen
+Cars390,several plates,parking lot; 2 plates
+Cars58,low gray-level contrast / dark,copy of Cars281
+Cars69,dummy or model-name plate,"plate shows the model name 'KWID'; grille chosen"
+Cars84,plate rejected by rules,copy of Cars101
+Cars89,several plates,collage of 5 cars
+Cars174,several plates,road with several cars
+Cars117,grille / badge / livery denser than plate,side view; window frames chosen
+Cars175,tilted plate,plate rotated ~20 degrees + reflections; aspect too low
+Cars20,busy texture beats small plate,motion-blurred background; small plate near the headlight
+Cars302,plate rejected by rules,close-up; plate larger than the area limit
+Cars5,busy texture beats small plate,colourful facades; plate 22 px but square (Cuban plate)
+Cars142,grille / badge / livery denser than plate,rear lights and badge chosen; plate partly hidden
+Cars44,plate rejected by rules,extreme close-up (plate 33 % of the image); two plates visible
+Cars227,busy texture beats small plate,crowded street with a watermark; small plate
