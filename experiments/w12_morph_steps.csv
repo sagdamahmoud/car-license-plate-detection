@@ -1,0 +1,7 @@
+study,method,params,mean_iou,det_rate,ms_per_image
+morph_steps,reference (no hole filling),reference,0.39443653753138896,0.46864686468646866,9.827264171617541
+morph_steps,+ hole filling,fill_holes=True,0.3845626720760219,0.45544554455445546,38.76209161386115
+morph_steps,+ remove objects < 30 px,min_area=30,0.39443653753138896,0.46864686468646866,11.63831767326799
+morph_steps,no opening,open_size=0,0.38924883502767244,0.4521452145214521,6.950043557755617
+morph_steps,opening 5x5,open_size=5,0.3444142978728576,0.41254125412541254,7.958562227722633
+morph_steps,"no morphology (closing off, opening off)","closings=[None], open_size=0",0.03393766677194312,0.006600660066006601,3.9578651320131546
