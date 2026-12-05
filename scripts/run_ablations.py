@@ -143,7 +143,60 @@ def a8():
               ("row linking 8 + closing", {"link_gap": 8})])
 
 
-ALL = dict(A1=a1, A2=a2, A3=a3, A4=a4, A5=a5, A6=a6, A7=a7, A8=a8)
+def a9():
+    """Blur dev images with a known PSF + mild noise, restore, compare PSNR and IoU."""
+    imgs = dev_images()[:60]
+    cases = (("gaussian PSF sigma=2", rest.gaussian_psf(15, 2.0)),
+             ("motion 9 px", rest.motion_psf(9)))
+    rows = []
+    for cname, psf in cases:
+        for s in NOISE["seeds"]:
+            rng = np.random.default_rng(s)
+            for _, g, _ in imgs:
+                b = np.clip(rest.blur(g, psf) + rng.normal(0, 2, g.shape), 0, 255)
+                b8 = np.round(b).astype(np.uint8)
+                r = dict(psf=cname, seed=s, blurred=metrics.psnr(g, b8))
+                r["inverse"] = metrics.psnr(g, rest.inverse_filter(b8, psf, 0.1))
+                for k in (0.001, 0.01, 0.05):
+                    r[f"wiener K={k}"] = metrics.psnr(g, rest.wiener_filter(b8, psf, k))
+                rows.append(r)
+    df = pd.DataFrame(rows)
+    df.groupby(["psf", "seed"]).mean(numeric_only=True).to_csv(OUT / "w13_A9_psnr.csv")
+    for col in [c for c in df.columns if c not in ("psf", "seed")]:
+        for cname, _ in cases:
+            log_run(author="M2", pipeline="restoration", stage="deblur", method=col,
+                    params=f"psf={cname}, noise sigma=2", seed="0,1,2", split="dev",
+                    n_images=len(imgs), psnr=round(df[df.psf == cname][col].mean(), 3),
+                    notes="ablation:A9 inverse or Wiener on blurred images?")
+    # IoU of Pipeline C on motion-blurred images, without and with Wiener (K = 0.01)
+    psf = rest.motion_psf(9)
+
+    def blurred(g, s, restore):
+        rng = np.random.default_rng(s)
+        b = np.round(np.clip(rest.blur(g, psf) + rng.normal(0, 2, g.shape), 0, 255))
+        b = b.astype(np.uint8)
+        return rest.wiener_filter(b, psf, 0.01) if restore else b
+
+    out = []
+    for label, restore in (("motion-blurred input", False), ("blurred + Wiener K=0.01", True)):
+        res = [run(REF, lambda g, s=s: blurred(g, s, restore)) for s in NOISE["seeds"]]
+        ms = [r[0] for r in res]
+        out.append(dict(variant=label, mean_iou=np.mean(ms), std_over_seeds=np.std(ms),
+                        det_rate=np.mean([r[1] for r in res])))
+        for s, r in zip(NOISE["seeds"], res):
+            log_run(author="M2", pipeline="C", stage="deblur", method=label,
+                    params="psf=motion 9 px, noise sigma=2, wiener K=0.01", seed=s,
+                    split="dev", n_images=len(dev_images()), time_s=round(r[2], 2),
+                    mean_iou=round(r[0], 4), det_rate=round(r[1], 4),
+                    notes="ablation:A9 inverse or Wiener on blurred images?")
+        print(f"  A9 {label:40s} IoU={np.mean(ms):.3f} +- {np.std(ms):.3f}")
+    clean = run(REF)
+    out.insert(0, dict(variant="clean input (reference)", mean_iou=clean[0],
+                       std_over_seeds=0.0, det_rate=clean[1]))
+    pd.DataFrame(out).to_csv(OUT / "w13_A9_iou.csv", index=False)
+
+
+ALL = dict(A1=a1, A2=a2, A3=a3, A4=a4, A5=a5, A6=a6, A7=a7, A8=a8, A9=a9)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
