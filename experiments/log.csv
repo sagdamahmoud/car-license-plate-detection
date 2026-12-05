@@ -201,3 +201,17 @@ R0199,2026-12-03,M3,C,edges,LoG sigma 1.4,"edge=log, log_sigma=1.4",0,dev,303,2.
 R0200,2026-12-03,M3,C,threshold,global fixed t=100,"threshold=fixed, t=100",0,dev,303,2.47,0.3667,0.4191,,study:thresholds
 R0201,2026-12-03,M3,C,threshold,Otsu (reference),reference,0,dev,303,2.92,0.3944,0.4686,,study:thresholds
 R0202,2026-12-03,M3,C,threshold,"adaptive Gaussian 31, C=-5",threshold=adaptive,0,dev,303,1.44,0.2475,0.2805,,study:thresholds
+R0203,2026-12-03,M4,C,morphology,single rect 11x3,"closings=[[11, 3]]",0,dev,303,1.23,0.3291,0.3465,,study:se_size
+R0204,2026-12-03,M4,C,morphology,single rect 17x3,"closings=[[17, 3]]",0,dev,303,1.33,0.3373,0.4059,,study:se_size
+R0205,2026-12-03,M4,C,morphology,single rect 23x3,"closings=[[23, 3]]",0,dev,303,1.16,0.3147,0.363,,study:se_size
+R0206,2026-12-03,M4,C,morphology,multi-scale 9/17/31 (reference),reference,0,dev,303,2.94,0.3944,0.4686,,study:se_size
+R0207,2026-12-03,M4,C,morphology,rect (reference),reference,0,dev,303,2.69,0.3944,0.4686,,study:se_shape
+R0208,2026-12-03,M4,C,morphology,ellipse,se_shape=ellipse,0,dev,303,2.92,0.3475,0.3927,,study:se_shape
+R0209,2026-12-03,M4,C,morphology,single rect 17x3,"closings=[[17, 3]]",0,dev,303,1.17,0.3373,0.4059,,study:se_shape
+R0210,2026-12-03,M4,C,morphology,single ellipse 17x3,"closings=[[17, 3]], se_shape=ellipse",0,dev,303,1.28,0.3127,0.3465,,study:se_shape
+R0211,2026-12-03,M4,C,morphology,reference (no hole filling),reference,0,dev,303,2.98,0.3944,0.4686,,study:morph_steps
+R0212,2026-12-03,M4,C,morphology,+ hole filling,fill_holes=True,0,dev,303,11.74,0.3846,0.4554,,study:morph_steps
+R0213,2026-12-03,M4,C,morphology,+ remove objects < 30 px,min_area=30,0,dev,303,3.53,0.3944,0.4686,,study:morph_steps
+R0214,2026-12-03,M4,C,morphology,no opening,open_size=0,0,dev,303,2.11,0.3892,0.4521,,study:morph_steps
+R0215,2026-12-03,M4,C,morphology,opening 5x5,open_size=5,0,dev,303,2.41,0.3444,0.4125,,study:morph_steps
+R0216,2026-12-03,M4,C,morphology,"no morphology (closing off, opening off)","closings=[None], open_size=0",0,dev,303,1.2,0.0339,0.0066,,study:morph_steps
