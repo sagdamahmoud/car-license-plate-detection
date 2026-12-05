@@ -86,3 +86,52 @@ Sorted window: 10 20 30 40 **60** 70 80 90 255 → median **60** (the salt is ig
 Mean: (10+20+30+40+255+60+70+80+90)/9 = 655/9 = 72.8 → **73** (pulled up by the salt).
 
 ---------------------------------------------------------------------------------------
+
+## M3 · Frequency and segmentation
+
+### 6. Sobel-x `segmentation.sobel_x` on a 5×5 patch (see also notebook 03)
+
+```
+P = [[10, 10,  10, 200, 200],     Kx = [[-1, 0, 1],
+     [10, 10,  10, 200, 200],           [-2, 0, 2],
+     [10, 10,  10, 200, 200],           [-1, 0, 1]]
+     [10, 10, 200, 200, 200],
+     [10, 10, 200, 200, 200]]
+```
+Output size (5 − 3)/1 + 1 = 3. Top-left window is all 10 → **0**. Top-middle window:
+left column 10s, right column 200s → (−1 −2 −1)·10 + (1 + 2 + 1)·200 = **760**.
+Middle-left window: right column 10, 10, 200 → −10 + 10 − 20 + 20 − 10 + 200 = **190**.
+Full result **[[0, 760, 760], [190, 760, 570], [570, 760, 190]]**: the strongest answers
+lie on the vertical step, the kind of edge a plate character makes.
+
+### 7. Otsu threshold `segmentation.otsu_threshold`
+
+```
+img = [[ 20,  20,  20],
+       [ 20,  60,  60],
+       [200, 200, 200]]      counts: 20 → 4, 60 → 2, 200 → 3
+```
+σ_B²(t) = ω₀ ω₁ (μ₀ − μ₁)², class 0 = gray ≤ t.
+
+| t | ω₀ | μ₀ | ω₁ | μ₁ | σ_B² |
+|---|---|---|---|---|---|
+| 20 | 4/9 | 20 | 5/9 | (2·60 + 3·200)/5 = 144 | (20/81)·124² = **3796.5** |
+| 60 | 6/9 | (4·20 + 2·60)/6 = 33.3 | 3/9 | 200 | (18/81)·166.7² = **6172.8** |
+
+The maximum is at **t = 60**: foreground (gray > 60) = the bottom row. OpenCV gives the
+same t. (A constant image has σ_B² = 0 everywhere; then t = 0, like OpenCV.)
+
+### 8. DFT and the frequency filters `frequency.*`
+
+f = [[1, 2], [3, 4]], F(u, v) = Σ f(x, y) e^{−j2π(ux/2 + vy/2)}, and e^{−jπ} = −1:
+
+* F(0,0) = 1 + 2 + 3 + 4 = **10** (the sum = mean × 4, the DC term)
+* F(0,1) = (1 − 2) + (3 − 4) = **−2**  (change along x)
+* F(1,0) = (1 + 2) − (3 + 4) = **−4**  (change along y)
+* F(1,1) = 1 − 2 − 3 + 4 = **0**
+
+The inverse DFT returns [[1, 2], [3, 4]] exactly. At the cutoff (D = D0) the low-pass
+filters give: ideal **1** (and 0 just outside, a step that causes ringing),
+Butterworth n = 2: 1/(1 + 1⁴) = **0.5**, Gaussian: e^{−1/2} = **0.607**.
+
+---------------------------------------------------------------------------------------
