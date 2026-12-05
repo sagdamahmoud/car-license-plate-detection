@@ -1,0 +1,27 @@
+baseline_trivial n=130 mean IoU=0.076 std=0.186 best=0.95 worst=0.00 det=5.4% | 97 photos: 0.068 | plates 7/148 | 0.8 ms/img
+baseline_simple  n=130 mean IoU=0.081 std=0.187 best=0.95 worst=0.00 det=5.4% | 97 photos: 0.069 | plates 7/148 | 1.0 ms/img
+pipeline_a       n=130 mean IoU=0.119 std=0.257 best=0.99 worst=0.00 det=12.3% | 97 photos: 0.132 | plates 16/148 | 3.3 ms/img
+pipeline_b       n=130 mean IoU=0.105 std=0.245 best=0.94 worst=0.00 det=10.8% | 97 photos: 0.115 | plates 14/148 | 4.2 ms/img
+pipeline_c       n=130 mean IoU=0.308 std=0.336 best=0.94 worst=0.00 det=33.8% | 97 photos: 0.267 | plates 44/148 | 9.4 ms/img
+final            n=130 mean IoU=0.308 std=0.336 best=0.94 worst=0.00 det=33.8% | 97 photos: 0.267 | plates 44/148 | 9.1 ms/img
+Failure candidates (last pipeline):
+{'image': 'Cars101', 'iou': 0.0, 'category': 'other_check_by_eye'}
+{'image': 'Cars103', 'iou': 0.0, 'category': 'several_plates'}
+{'image': 'Cars106', 'iou': 0.0, 'category': 'several_plates'}
+{'image': 'Cars117', 'iou': 0.0, 'category': 'other_check_by_eye'}
+{'image': 'Cars121', 'iou': 0.0, 'category': 'very_small_plate'}
+{'image': 'Cars129', 'iou': 0.0, 'category': 'other_check_by_eye'}
+{'image': 'Cars132', 'iou': 0.0, 'category': 'several_plates'}
+{'image': 'Cars137', 'iou': 0.0, 'category': 'very_small_plate'}
+{'image': 'Cars142', 'iou': 0.0, 'category': 'other_check_by_eye'}
+{'image': 'Cars146', 'iou': 0.0, 'category': 'several_plates'}
+{'image': 'Cars157', 'iou': 0.0, 'category': 'other_check_by_eye'}
+{'image': 'Cars162', 'iou': 0.0, 'category': 'other_check_by_eye'}
+{'image': 'Cars166', 'iou': 0.0, 'category': 'other_check_by_eye'}
+{'image': 'Cars17', 'iou': 0.0, 'category': 'low_contrast_or_dark'}
+{'image': 'Cars174', 'iou': 0.0, 'category': 'several_plates'}
+{'image': 'Cars175', 'iou': 0.0, 'category': 'other_check_by_eye'}
+{'image': 'Cars184', 'iou': 0.0, 'category': 'other_check_by_eye'}
+{'image': 'Cars186', 'iou': 0.0, 'category': 'other_check_by_eye'}
+{'image': 'Cars188', 'iou': 0.0, 'category': 'very_small_plate'}
+{'image': 'Cars195', 'iou': 0.0, 'category': 'other_check_by_eye'}

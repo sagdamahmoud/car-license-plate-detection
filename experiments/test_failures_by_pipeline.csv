@@ -1,0 +1,7 @@
+pipeline,ok,too_large,elsewhere,off_target
+baseline_trivial,7,107,9,7
+baseline_simple,7,107,7,9
+pipeline_a,16,58,44,12
+pipeline_b,14,87,17,12
+pipeline_c,44,15,46,25
+final,44,15,46,25
