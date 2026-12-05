@@ -1,0 +1,9 @@
+variant,params,mean_iou,det_rate
+final (5th-95th pct rules),{},0.39443653753138896,0.46864686468646866
+fix 1: 1st-99th pct area + aspect,"{'min_area_frac': np.float64(0.0012), 'max_area_frac': np.float64(0.2793), 'aspect_min': np.float64(1.11), 'aspect_max': np.float64(5.46)}",0.3956255354843492,0.46864686468646866
+fix 1 + extent >= 0.35,"{'min_area_frac': np.float64(0.0012), 'max_area_frac': np.float64(0.2793), 'aspect_min': np.float64(1.11), 'aspect_max': np.float64(5.46), 'min_extent': 0.35}",0.3703370927505347,0.42574257425742573
+fix 2: extent of the hole-filled object,{'extent_filled': True},0.3845626720760219,0.45544554455445546
+fix 1 + fix 2,"{'min_area_frac': np.float64(0.0012), 'max_area_frac': np.float64(0.2793), 'aspect_min': np.float64(1.11), 'aspect_max': np.float64(5.46), 'extent_filled': True}",0.3858001826984655,0.45544554455445546
+fix 3: score x Otsu separability eta,{'score': 'trans_contrast_eta'},0.3915650121503255,0.47194719471947194
+fix 1 + fix 3,"{'min_area_frac': np.float64(0.0012), 'max_area_frac': np.float64(0.2793), 'aspect_min': np.float64(1.11), 'aspect_max': np.float64(5.46), 'score': 'trans_contrast_eta'}",0.39637583911690966,0.47854785478547857
+fix 1 + fix 2 + fix 3,"{'min_area_frac': np.float64(0.0012), 'max_area_frac': np.float64(0.2793), 'aspect_min': np.float64(1.11), 'aspect_max': np.float64(5.46), 'extent_filled': True, 'score': 'trans_contrast_eta'}",0.38725903176184023,0.46534653465346537
