@@ -1,0 +1,24 @@
+owner,numpy_function,library,border,max_abs_diff,note,tolerance,n_images
+M1,data.rgb_to_gray,cv2.cvtColor(RGB2GRAY),-,1.0,<= 1 (OpenCV fixed-point rounding),<= 1 (OpenCV fixed-point rounding),5
+M1,"data.downsample (img[::k, ::k])",cv2.resize(INTER_NEAREST),-,0.0,,identical,5
+M1,data.quantize,cv2.LUT,-,0.0,,identical,5
+M2,enhancement.conv2d,cv2.filter2D,reflect = REFLECT_101,0.0,< 1e-9,< 1e-9,5
+M2,enhancement.gaussian_kernel,cv2.getGaussianKernel,-,0.0,< 1e-9,< 1e-9,5
+M2,enhancement.gaussian_smooth (5x5),cv2.GaussianBlur,REFLECT_101,1.0,<= 1 (OpenCV fixed-point arithmetic),<= 1 (OpenCV fixed-point arithmetic),5
+M2,enhancement.hist_equalize,cv2.equalizeHist,-,0.0,<= 1 (rounding of the LUT),<= 1 (rounding of the LUT),5
+M2,restoration.median_filter,cv2.medianBlur,edge = REPLICATE,0.0,,identical,5
+M2,restoration.max_filter (3x3),cv2.dilate (gray),reflect,0.0,,identical,5
+M2,restoration.min_filter (3x3),cv2.erode (gray),reflect,0.0,,identical,5
+M2,restoration.arithmetic_mean (3x3),cv2.blur,REFLECT_101,0.0,<= 1 (rounding),<= 1 (rounding),5
+M3,segmentation.sobel_x,cv2.Sobel(dx=1),REFLECT_101,0.0,< 1e-9,< 1e-9,5
+M3,segmentation.sobel_y,cv2.Sobel(dy=1),REFLECT_101,0.0,< 1e-9,< 1e-9,5
+M3,segmentation.laplacian,cv2.Laplacian(ksize=1),REFLECT_101,0.0,< 1e-9,< 1e-9,5
+M3,segmentation.otsu_threshold,cv2.threshold(OTSU),-,0.0,,identical,5
+M3,segmentation.otsu_threshold,skimage threshold_otsu,-,0.0,,identical,5
+M3,frequency Gaussian low-pass (D0 = 10 %),"cv2.GaussianBlur, matched sigma",zero padding (both),0.397901211354,not bit-identical: kernel truncation and the periodic DFT,not bit-identical: kernel truncation and the periodic DFT,5
+M4,morphology.erode,cv2.erode,outside = 1,0.0,,identical,5
+M4,morphology.dilate,cv2.dilate,outside = 0,0.0,,identical,5
+M4,morphology.closing,cv2.morphologyEx(CLOSE),as above,0.0,,identical,5
+M4,morphology.opening,cv2.morphologyEx(OPEN),as above,0.0,,identical,5
+M4,morphology.fill_holes,scipy.ndimage.binary_fill_holes,border = bg,0.0,,identical,5
+M4,morphology.label_components (8-conn.),cv2.connectedComponents,-,0.0,same count and same object areas (label numbers may differ),same count and same object areas (label numbers may differ),5
