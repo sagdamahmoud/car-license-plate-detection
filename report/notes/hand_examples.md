@@ -135,3 +135,48 @@ filters give: ideal **1** (and 0 just outside, a step that causes ringing),
 Butterworth n = 2: 1/(1 + 1⁴) = **0.5**, Gaussian: e^{−1/2} = **0.607**.
 
 ---------------------------------------------------------------------------------------
+
+## M4 · Morphology and objects
+
+### 9. Erosion and dilation, 3×3 square SE `morphology.erode`, `morphology.dilate`
+
+```
+A = [[0,0,0,0,0],
+     [0,1,1,1,0],
+     [0,1,1,1,0],
+     [0,1,1,1,0],
+     [0,0,0,0,0]]
+```
+Erosion keeps a pixel only if the whole 3×3 SE fits inside A: only the centre
+→ **one pixel at (2, 2)**. Dilation sets a pixel if the SE touches A anywhere: every
+pixel of the 5×5 is within one step of the block → **all 25 pixels**.
+
+### 10. Closing joins strokes, opening removes them (1×3 SE)
+
+Row [1, 0, 1, 0, 1] (three character strokes with 1-pixel gaps):
+closing = dilation [1,1,1,1,1] then erosion (outside counts as 1) → **[1,1,1,1,1]**,
+the strokes are joined into one bar, which is exactly how the plate becomes one blob.
+Opening = erosion first: no stroke is 3 wide → [0,0,0,0,0] → **all removed**.
+
+### 11. Hole filling `morphology.fill_holes`
+
+A 3×3 ring with an empty centre at (2, 2): the background is flooded from the image
+border; (2, 2) cannot be reached, so it is a hole and becomes object → **9 pixels**.
+
+### 12. Connected components, 8- vs 4-connectivity `morphology.label_components`
+
+```
+[[1,1,0,0,0],
+ [1,1,0,0,0],
+ [0,0,1,0,0],
+ [0,0,0,1,1],
+ [0,0,0,1,1]]
+```
+8-connectivity (diagonals count): the three parts touch at corners → **1 object of
+9 pixels**. 4-connectivity: **3 objects** (4 + 1 + 4 pixels).
+
+### 13. Character transitions `morphology.char_transitions` (plate score)
+
+A 4 × 9 crop of vertical stripes 255, 0, 255, …, 255. Otsu splits 0 / 255; the middle
+half of the rows (rows 1 and 2) each change value **8 times** → score **8.0**. A uniform
+crop gives **0**. A real 7-character plate gives about 14 to 20 (dev median 18).
