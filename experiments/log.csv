@@ -264,3 +264,8 @@ R0262,2026-12-04,M2,C,deblur,motion-blurred input,"psf=motion 9 px, noise sigma=
 R0263,2026-12-04,M2,C,deblur,blurred + Wiener K=0.01,"psf=motion 9 px, noise sigma=2, wiener K=0.01",0,dev,303,8.35,0.3414,0.396,,ablation:A9 inverse or Wiener on blurred images?
 R0264,2026-12-04,M2,C,deblur,blurred + Wiener K=0.01,"psf=motion 9 px, noise sigma=2, wiener K=0.01",1,dev,303,8.87,0.3359,0.3894,,ablation:A9 inverse or Wiener on blurred images?
 R0265,2026-12-04,M2,C,deblur,blurred + Wiener K=0.01,"psf=motion 9 px, noise sigma=2, wiener K=0.01",2,dev,303,9.31,0.3323,0.3993,,ablation:A9 inverse or Wiener on blurred images?
+R0266,2026-12-04,M1,C,final-choice,C reference,reference,0,dev,303,6.96,0.3944,0.4686,,final-choice (noisy columns in w13_final_candidates.csv)
+R0267,2026-12-04,M1,C,final-choice,C + median 3x3 pre-filter,prefilter=median,0,dev,303,2.98,0.3704,0.4191,,final-choice (noisy columns in w13_final_candidates.csv)
+R0268,2026-12-04,M1,C,final-choice,C + Hough line removal 0.6H,remove_lines=0.6,0,dev,303,8.57,0.3944,0.4686,,final-choice (noisy columns in w13_final_candidates.csv)
+R0269,2026-12-04,M1,C,final-choice,C + row linking 8 px,link_gap=8,0,dev,303,14.52,0.3944,0.4686,,final-choice (noisy columns in w13_final_candidates.csv)
+R0270,2026-12-04,M1,C,final-choice,C with frequency Butterworth D0=20%,"smooth=frequency, freq_kind=butterworth, d0_frac=0.2",0,dev,303,15.76,0.3941,0.4686,,final-choice (noisy columns in w13_final_candidates.csv)

@@ -1,25 +1,38 @@
-# PROVISIONAL final configuration (Week 12): a copy of the reference Pipeline C
-# so that run_pipeline and the demo have a config. The final pipeline is chosen
-# on the dev set and frozen in Week 13; until then evaluate refuses the test set.
-frozen: false
-width: 400
+# FINAL PIPELINE (W13-T2) - frozen 2026-12-04. Nothing is tuned after this commit.
+# Chosen on the DEV set only (experiments/w13_final_candidates.csv): highest clean-dev
+# mean IoU (0.394, 46.9 % found); the variants that tied it add a stage or time.
+# = Pipeline C reference. Every method and parameter is written out (spec 3.7).
+frozen: true
+width: 400                # working width; images resized with INTER_AREA, aspect kept
+# 1 restoration (off: natural noise ~1 gray level; median 3x3 lowered clean IoU)
+prefilter: none
+prefilter_size: 3
+# 2 enhancement (off: every point operation lowered or kept IoU, ablation A1)
 enhance: none
+# 3 smoothing: spatial Gaussian 5x5, OpenCV fixed kernel [1,4,6,4,1]/16, REFLECT_101
 smooth: gaussian
 ksize: 5
+# 4 edges: |Sobel-x| (vertical strokes), scaled by its 99.5th percentile, clipped to 255
 edge: sobel_x
-edge_norm: p99.5          # divide |Gx| by its 99.5th percentile, clip at 255
+edge_norm: p99.5
+edge_pct: 99.5
+# 5 threshold: Otsu t on the edge map; candidates at t, 1.5 t and 2 t
 threshold: otsu
-thresh_mult: [1.0, 1.5, 2.0]   # candidates at 3 threshold levels (t, 1.5t, 2t)
-closings: [[9, 3], [17, 3], [31, 5]]  # 3 closing widths: plates are 22-204 px wide
+thresh_mult: [1.0, 1.5, 2.0]
+# 6 morphology: closing with 3 rectangles (w x h), then opening 3x3, per threshold level
+remove_lines: 0           # Hough line removal off (ablation A7: no gain)
+link_gap: 0               # row edge linking off (ablation A8: no gain on top of closing)
+closings: [[9, 3], [17, 3], [31, 5]]
 se_shape: rect
 open_size: 3
 order: close_open
 fill_holes: false
 min_area: 0
+# 7 selection: connected objects (8-conn.) passing the rules; best plate score wins
 select: rules
-score: trans_contrast     # char transitions x gray std inside the candidate
-min_area_frac: 0.0023
+min_area_frac: 0.0023     # 5th-95th pct of dev plate area (fraction of the image)
 max_area_frac: 0.146
-aspect_min: 1.39
+aspect_min: 1.39          # 5th-95th pct of dev plate aspect ratio w/h
 aspect_max: 5.0
-min_extent: 0.45
+min_extent: 0.45          # object pixels / box area
+score: trans_contrast     # mean dark/bright changes per middle row x gray std in the box

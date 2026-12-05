@@ -62,3 +62,11 @@ def test_stage_types_match_block_diagram(scene):
         assert st[k].dtype == np.uint8 and set(np.unique(st[k])) <= {0, 255}
     assert all(isinstance(v, int) for v in box) and box in st["candidates"]
     assert box_iou(box, gt) > 0.5
+
+
+def test_final_config_is_frozen_and_equals_reference_c():
+    """W13-T2: final.yaml is frozen and runs exactly like the reference Pipeline C."""
+    final = load_config(ROOT / "configs" / "final.yaml")
+    ref = load_config(ROOT / "configs" / "pipeline_c.yaml")
+    assert final["frozen"] is True
+    assert all(final[k] == v for k, v in ref.items())
