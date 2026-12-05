@@ -49,3 +49,15 @@ def test_otsu_constant_image_like_opencv():
     for v in (0, 100, 255):
         img = np.full((4, 9), v, np.uint8)
         assert s.otsu_threshold(img) == int(cv2.threshold(img, 0, 255, cv2.THRESH_OTSU)[0])
+
+
+def test_hough_removes_long_lines_only():
+    """A 60-px vertical line is found and erased; 10-px strokes survive."""
+    b = np.zeros((80, 80), np.uint8)
+    b[10:70, 5] = 255                      # long line (pole)
+    for x in range(30, 70, 8):
+        b[35:45, x] = 255                  # short strokes (characters)
+    segs = s.hough_lines(b, min_len=40, max_gap=3, threshold=20)
+    assert segs and all(abs(x1 - 5) <= 1 and abs(x2 - 5) <= 1 for x1, _, x2, _ in segs)
+    out = s.remove_long_lines(b, 40)
+    assert out[10:70, 5].sum() == 0 and out[35:45, 30:70].sum() == b[35:45, 30:70].sum()
