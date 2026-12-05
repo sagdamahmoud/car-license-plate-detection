@@ -1,0 +1,3 @@
+run_id,date,author,pipeline,stage,method,params,seed,split,n_images,time_s,mean_iou,det_rate,psnr,notes
+R0001,2026-12-03,M1,baseline_trivial,full,global_t127+largest,width=400,0,dev,303,0.21,0.0601,0.0297,,W10-T4 baseline (group-aware split)
+R0002,2026-12-03,M1,baseline_simple,full,otsu+open3x3+largest,width=400,0,dev,303,0.24,0.0477,0.0198,,W10-T4 baseline (group-aware split)
