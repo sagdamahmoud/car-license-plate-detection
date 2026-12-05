@@ -174,3 +174,30 @@ R0172,2026-12-03,M2,restoration,restoration,midpoint,"noise=poisson, level=0.111
 R0173,2026-12-03,M2,restoration,restoration,alpha_trimmed,"noise=poisson, level=0.111, k=3",0,dev,60,0.43,,,24.733,study:restoration
 R0174,2026-12-03,M2,restoration,restoration,contraharmonic Q=+1.5,"noise=poisson, level=0.111, k=3",0,dev,60,0.45,,,20.439,study:restoration
 R0175,2026-12-03,M2,restoration,restoration,contraharmonic Q=-1.5,"noise=poisson, level=0.111, k=3",0,dev,60,0.44,,,19.436,study:restoration
+R0176,2026-12-03,M3,C,frequency,ideal D0=5%,"smooth=frequency, freq_kind=ideal, d0_frac=0.05, freq_order=2",0,dev,303,10.01,0.1347,0.1155,,study:frequency
+R0177,2026-12-03,M3,C,frequency,ideal D0=10%,"smooth=frequency, freq_kind=ideal, d0_frac=0.1, freq_order=2",0,dev,303,9.35,0.3053,0.3564,,study:frequency
+R0178,2026-12-03,M3,C,frequency,ideal D0=20%,"smooth=frequency, freq_kind=ideal, d0_frac=0.2, freq_order=2",0,dev,303,10.5,0.3905,0.4587,,study:frequency
+R0179,2026-12-03,M3,C,frequency,butterworth D0=5%,"smooth=frequency, freq_kind=butterworth, d0_frac=0.05, freq_order=2",0,dev,303,13.93,0.1632,0.1716,,study:frequency
+R0180,2026-12-03,M3,C,frequency,butterworth D0=10%,"smooth=frequency, freq_kind=butterworth, d0_frac=0.1, freq_order=2",0,dev,303,11.68,0.3353,0.3828,,study:frequency
+R0181,2026-12-03,M3,C,frequency,butterworth D0=20%,"smooth=frequency, freq_kind=butterworth, d0_frac=0.2, freq_order=2",0,dev,303,12.26,0.3941,0.4686,,study:frequency
+R0182,2026-12-03,M3,C,frequency,gaussian D0=5%,"smooth=frequency, freq_kind=gaussian, d0_frac=0.05, freq_order=2",0,dev,303,12.23,0.2168,0.2244,,study:frequency
+R0183,2026-12-03,M3,C,frequency,gaussian D0=10%,"smooth=frequency, freq_kind=gaussian, d0_frac=0.1, freq_order=2",0,dev,303,11.09,0.3561,0.4026,,study:frequency
+R0184,2026-12-03,M3,C,frequency,gaussian D0=20%,"smooth=frequency, freq_kind=gaussian, d0_frac=0.2, freq_order=2",0,dev,303,11.33,0.3802,0.4455,,study:frequency
+R0185,2026-12-03,M3,restoration,frequency,ideal,"d0=0.05 of padded width, noise=gaussian 20",0,dev,40,,,,19.89,study:frequency_psnr
+R0186,2026-12-03,M3,restoration,frequency,ideal,"d0=0.1 of padded width, noise=gaussian 20",0,dev,40,,,,22.948,study:frequency_psnr
+R0187,2026-12-03,M3,restoration,frequency,ideal,"d0=0.2 of padded width, noise=gaussian 20",0,dev,40,,,,25.86,study:frequency_psnr
+R0188,2026-12-03,M3,restoration,frequency,butterworth,"d0=0.05 of padded width, noise=gaussian 20",0,dev,40,,,,20.654,study:frequency_psnr
+R0189,2026-12-03,M3,restoration,frequency,butterworth,"d0=0.1 of padded width, noise=gaussian 20",0,dev,40,,,,23.982,study:frequency_psnr
+R0190,2026-12-03,M3,restoration,frequency,butterworth,"d0=0.2 of padded width, noise=gaussian 20",0,dev,40,,,,27.053,study:frequency_psnr
+R0191,2026-12-03,M3,restoration,frequency,gaussian,"d0=0.05 of padded width, noise=gaussian 20",0,dev,40,,,,21.25,study:frequency_psnr
+R0192,2026-12-03,M3,restoration,frequency,gaussian,"d0=0.1 of padded width, noise=gaussian 20",0,dev,40,,,,24.679,study:frequency_psnr
+R0193,2026-12-03,M3,restoration,frequency,gaussian,"d0=0.2 of padded width, noise=gaussian 20",0,dev,40,,,,27.124,study:frequency_psnr
+R0194,2026-12-03,M3,C,edges,Roberts,edge=roberts,0,dev,303,2.9,0.3824,0.4257,,study:detectors
+R0195,2026-12-03,M3,C,edges,Prewitt,edge=prewitt,0,dev,303,3.72,0.3749,0.4455,,study:detectors
+R0196,2026-12-03,M3,C,edges,Sobel magnitude,edge=sobel_mag,0,dev,303,3.1,0.3747,0.4455,,study:detectors
+R0197,2026-12-03,M3,C,edges,Sobel-x (reference),reference,0,dev,303,2.36,0.3944,0.4686,,study:detectors
+R0198,2026-12-03,M3,C,edges,Laplacian,edge=laplacian,0,dev,303,3.06,0.3641,0.4323,,study:detectors
+R0199,2026-12-03,M3,C,edges,LoG sigma 1.4,"edge=log, log_sigma=1.4",0,dev,303,2.36,0.3275,0.3795,,study:detectors
+R0200,2026-12-03,M3,C,threshold,global fixed t=100,"threshold=fixed, t=100",0,dev,303,2.47,0.3667,0.4191,,study:thresholds
+R0201,2026-12-03,M3,C,threshold,Otsu (reference),reference,0,dev,303,2.92,0.3944,0.4686,,study:thresholds
+R0202,2026-12-03,M3,C,threshold,"adaptive Gaussian 31, C=-5",threshold=adaptive,0,dev,303,1.44,0.2475,0.2805,,study:thresholds
