@@ -1,0 +1,851 @@
+% CSE281 technical report - IEEE conference format.
+% In Overleaf (IEEE Conference template) IEEEtran.cls is present and is used.
+% Without it (e.g. a minimal TeX installation) an equivalent two-column layout is used.
+\IfFileExists{IEEEtran.cls}{%
+  \documentclass[conference]{IEEEtran}\def\ieeeclass{1}}{%
+  \documentclass[10pt,twocolumn,a4paper]{article}\def\ieeeclass{0}}
+\if1\ieeeclass\else
+  \usepackage[margin=1.8cm,columnsep=0.6cm]{geometry}
+  \usepackage{titlesec}
+  \titleformat{\section}{\normalfont\scshape\centering}{\Roman{section}.}{0.5em}{}
+  \titleformat{\subsection}{\normalfont\itshape}{\Alph{subsection}.}{0.5em}{}
+  \titlespacing*{\section}{0pt}{8pt}{4pt}
+  \titlespacing*{\subsection}{0pt}{5pt}{2pt}
+  \renewcommand{\abstractname}{\textit{Abstract}}
+  \setlength{\parskip}{0pt}
+\fi
+\usepackage{mathptmx}
+\usepackage{graphicx,booktabs,multirow,array,xcolor}
+\usepackage[font=footnotesize,labelfont=bf,skip=3pt]{caption}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\setlength{\tabcolsep}{3.5pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\iou}{\mathrm{IoU}}
+\renewcommand{\topfraction}{0.92}\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.06}\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dbltopfraction}{0.92}\renewcommand{\dblfloatpagefraction}{0.85}
+\setcounter{topnumber}{4}\setcounter{dbltopnumber}{3}\setcounter{totalnumber}{6}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+
+\title{License Plate Localization in Real-World Car Photos\\with Classical Image Processing}
+\author{Habiba Ahmed, Saja Ayman, Sagda Mahmoud, Haneen Ehab\\
+  CSE281 Digital Image Processing, Faculty of Computer Science \& Engineering,\\
+  Alamein International University \quad Repository: \todo{GitHub URL, tag v1.0}}
+\date{}
+
+\begin{document}
+\maketitle
+
+% =====================================================================================
+\begin{abstract}
+We locate the license plate in single colour photographs of cars with a pipeline built
+only from classical image processing (no learned model). The dataset has 433 web photos
+with 471 annotated plates; image analysis shows that the 433 images are only 297 distinct
+photos, so the 70/30 development/test split is made group-aware. The analysis also shows
+that plate pixels are not a separate intensity class but have dense vertical edges
+(5.25$\times$ more spectral energy along the horizontal-frequency axis than background).
+The final pipeline (Gaussian $5{\times}5$ $\rightarrow$ Sobel-$x$ $\rightarrow$ Otsu at three
+levels $\rightarrow$ closings with three rectangle widths $\rightarrow$ area/aspect/extent rules
+$\rightarrow$ a character-transition $\times$ contrast score) was chosen on the development set
+only. On the held-out test set it reaches a mean box IoU of \textbf{0.308} and finds the
+plate (IoU $\ge 0.5$) in \textbf{33.8\%} of the images, against 0.081 and 5.4\% for the best
+baseline, at 9\,ms per image. It keeps 68--80\% of its accuracy under the strongest of four
+controlled noise models. Nine ablations and a stage-by-stage failure analysis of all 86 test
+failures show that morphological grouping is essential (IoU 0.034 without it) and that
+the hard shape rules and the plate score together limit the pipeline.
+\end{abstract}
+
+% =====================================================================================
+\section{Introduction and problem statement}
+Automatic number-plate recognition (parking gates, tolls, traffic enforcement) first has
+to find \emph{where} the plate is \cite{du2013,anag2008}. Our user is the engineer of such a
+system: the pipeline receives one colour photo and returns the plate's bounding box
+$(x_1,y_1,x_2,y_2)$ in original pixels, or ``no plate found''; the box is passed to a
+character reader. Errors have direct costs: a box that cuts the plate makes the reader
+drop characters (and may charge or fine the wrong car), a box on the grille or a sticker
+produces garbage, and a missed plate means the car passes unrecorded and a person must
+handle it.
+
+\textbf{Metric.} Both a box that is too small and one that is too large hurt the reader,
+so the primary metric is the box intersection over union
+$\iou = |P\cap G|/|P\cup G|$, which punishes both, is 0 for a complete miss and is the
+standard localization measure \cite{voc2010}. With several plates in one image the image
+score is the IoU with the best-matching plate (one box per image, a team decision). The
+secondary metric is the \emph{detection rate}, the share of images with
+$\iou \ge 0.5$ (the PASCAL VOC rule \cite{voc2010}), because ``found the plate in 3 of 10
+images'' is easier to read than a mean IoU. We also report per-plate recall and the score
+over unique photos. Rules: no machine learning, no ready-made plate detector, every stage
+implemented in NumPy and checked against OpenCV/scikit-image/SciPy
+\cite{opencv,skimage,scipy,numpy}, test set used once.
+
+% =====================================================================================
+\section{Dataset and image analysis}
+\textbf{Dataset.} \emph{Car License Plate Detection} (Kaggle, \cite{kaggle}; CC0 1.0):
+433 PNG images, 471 plate boxes; 24 images contain 2--6 plates. Fig.~\ref{fig:samples}
+shows the variety: close-ups, street scenes with 10-px plates, collages, screenshots,
+watermarks and other text. Table~\ref{tab:findings} links every analysis finding to a
+design decision; the analysis (notebook 01) uses the development set for every number that
+feeds a decision.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.83\textwidth]{samples}
+\caption{Random development images with their ground-truth boxes (red): plates from
+10\,px to a third of the frame, several plates, other text.}
+\label{fig:samples}
+\end{figure*}
+
+\textbf{Sizes, types and loading.} Widths range from 225 to 600\,px (median 400; 305 images
+are exactly 400). 315 files are 16-bit RGBA, 110 are 8-bit RGB and 8 are 8-bit RGBA; three
+are cut-out cars on a transparent background, which simply dropping alpha shows as black.
+One loader therefore keeps the top 8 bits, composites RGBA onto white, resizes to the
+working width $W{=}400$ (\texttt{INTER\_AREA}) and converts to gray
+($0.299R{+}0.587G{+}0.114B$); boxes are scaled with the same factor.
+
+\textbf{Duplicates.} While inspecting histograms we noticed repeated scenes. Correlating
+$32{\times}32$ thumbnails (copies $>0.99$; most similar different photos 0.82) shows that the
+433 images are only \textbf{297 photos}; 86 appear 2--5 times and were annotated
+independently (Fig.~\ref{fig:dup}). Two annotations of the same plate agree only to a mean
+IoU of \textbf{0.80}, a realistic ceiling for any method. A random split put copies on both
+sides, so the split (seed 42) assigns whole duplicate groups: 303 development images (200
+photos) and 130 test images (97 photos), no group across. The first, random split was
+discarded the same day, before any tuning.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{duplicates}
+\caption{Copies of one photo, each annotated separately (red); all copies are kept on
+the same side of the split.}
+\label{fig:dup}
+\end{figure}
+
+\textbf{Histograms and illumination (Fig.~\ref{fig:hist}).} Images use almost the full
+0--255 range, but the plate's histogram lies \emph{inside} the image's: 34\% of plates are
+darker than their image's Otsu threshold, while a threshold of 127 keeps 35\% of a typical
+image against a plate area of 2\%. The background brightness varies strongly within and
+between images (plate mean 51--190, image Otsu threshold 86--145). Plates differ by their
+\emph{internal} contrast (median std 56 gray levels), not by brightness.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{histograms}
+\caption{Typical (top) and difficult (bottom) development images and their histograms;
+orange = plate pixels. The plate is not a separate intensity class.}
+\label{fig:hist}
+\end{figure}
+
+\textbf{Noise and spectra.} Noise is low: in flat unsaturated $7{\times}7$ regions the median
+$\sigma$ is 1.1 gray levels (Immerk{\ae}r's estimate \cite{immerkaer}: 1.9); blur is rare
+(one image with Laplacian variance $<100$). Spectra (Fig.~\ref{fig:spec}) show no
+isolated off-axis peaks, hence no periodic noise. Plate crops concentrate energy along the
+horizontal-frequency axis $u$ (vertical strokes repeating along $x$): the median ratio of
+energy within $\pm20^\circ$ of $u$ to that near $v$ is \textbf{5.25 for plates against 1.57}
+for background crops of the same size; the plate's mean $|G_x|$ is 2.75$\times$ the image
+mean.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{spectra}
+\caption{Centred log-magnitude spectra (Hann window) of whole images (top) and plate
+crops (bottom); plates spread energy along the horizontal axis.}
+\label{fig:spec}
+\end{figure}
+
+\textbf{Resolution, gray levels and plate statistics.} At half width (200\,px) the edge
+signal survives but the median plate is only 13\,px tall; at 100\,px characters merge.
+Eight gray levels keep the plate's edge signal (96\% of plates still edge-dense). Fig.~\ref{fig:res} shows both experiments on one image: the lowest usable setting is
+about 200\,px wide and 8 gray levels; we keep $W{=}400$ because the smallest 5\% of plates
+are only 10\,px tall there, and 8-bit images.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{resolution}
+\caption{Spatial resolution (top: width 400, 200, 100, 50\,px and plate zooms) and number
+of gray levels (bottom: 256 to 2) with our NumPy downsampling and quantization.}
+\label{fig:res}
+\end{figure} Plates
+are wide and short (aspect 1.39--5.0) and small (0.23--14.6\% of the image; 5th--95th
+percentiles, development set). Natural noise of the dataset was too weak to measure
+restoration, so four noise models were fixed with matched strength (std $\approx$10/20/30
+at gray 100): Gaussian, salt-and-pepper, speckle and Poisson, seeds 0--2.
+
+\begin{table}[t]
+\caption{Image-analysis findings and the design decisions they caused}
+\label{tab:findings}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.47\columnwidth}L{0.47\columnwidth}@{}}
+\toprule
+Finding (development set) & Decision \\
+\midrule
+Widths 225--600\,px, median 400 & $W{=}400$; all kernel and SE sizes at $W$ \\
+323 RGBA files, 315 of them 16-bit & composite on white, keep top 8 bits \\
+433 images = 297 photos; copies IoU 0.80 & group-aware split; IoU $\ge$0.5 = found \\
+Plate not an intensity class & threshold an \emph{edge} map, not gray \\
+Lighting varies within/between images & derivatives first, per-image Otsu \\
+Plate energy along $u$: 5.25 vs 1.57 & Sobel-$x$ as main detector \\
+No periodic noise peaks & no notch filter \\
+Noise $\sigma\approx1$; texture is the nuisance & light smoothing; restoration on controlled noise \\
+Full 0--255 range used & no global enhancement assumed (A1) \\
+Aspect 1.39--5.0, area 0.23--14.6\% & wide flat closing SE; selection rules \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================================
+\section{Methodology}
+\subsection{Data preparation and baselines}
+All tuning uses the development set; the test script refuses the test split until
+\texttt{final.yaml} carries \texttt{frozen: true}. The two baselines end with the box of
+the largest 8-connected object: \emph{trivial} thresholds the gray image at 127;
+\emph{simple} uses Otsu \cite{otsu} and one $3{\times}3$ opening. They score 0.060 and 0.048
+mean IoU on development (3.0\% and 2.0\% found): the largest bright object is the car body,
+sky or road (median predicted box: half the image). Fig.~\ref{fig:base} shows their stages: the plate only wins when it is the
+largest bright region, as in the close-up of the top row. This confirms the analysis:
+intensity alone does not separate the plate.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{baselines}
+\caption{Stages of the two baselines on three development images (best case, typical,
+dark): binary image and largest object (green) against the truth (red).}
+\label{fig:base}
+\end{figure*}
+
+\subsection{Pipelines A, B and C}
+Following the detection track of the specification:
+\textbf{A} = Sobel magnitude, fixed threshold 100, largest object;
+\textbf{B} = A + Gaussian $5{\times}5$, the direction-specific Sobel-$x$, Otsu and row edge
+linking (gaps $\le8$\,px);
+\textbf{C} = B's front end + morphological grouping + selection by area and shape
+(Fig.~\ref{fig:block}). C's stages:
+(1) Gaussian $5{\times}5$ (OpenCV's fixed $[1,4,6,4,1]/16$ kernel); (2) $|G_x|$ scaled by its
+99.5th percentile and clipped, so one very strong edge does not darken the others;
+(3) Otsu threshold $t$ of the edge map and binaries at $t$, $1.5t$, $2t$; (4) closing with
+rectangles $9{\times}3$, $17{\times}3$, $31{\times}5$ followed by a $3{\times}3$ opening, giving nine
+masks; (5) every 8-connected object whose box passes area $\in[0.23\%,14.6\%]$,
+aspect $\in[1.39,5.0]$ and extent $\ge0.45$ becomes a candidate; (6) the candidate with
+the highest \emph{plate score} wins: the mean number of dark/bright changes per row across
+the middle half of the Otsu-binarised crop (about 2 per character) times the gray standard
+deviation inside the box. Several thresholds and closing widths are needed because plates
+are 22--204\,px wide (Section~\ref{sec:design}).
+
+\textbf{Why each stage.} Every stage answers a finding of Table~\ref{tab:findings}:
+the Gaussian removes fine texture (the real noise is only $\sigma\approx1$) while keeping
+stroke edges; Sobel-$x$ measures the vertical strokes that make plates special in the
+spectrum and ignores the horizontal bumper and grille edges; the edge map, not the gray
+image, is thresholded because plates are not an intensity class, and Otsu adapts the
+threshold to each image's lighting; the closing SE is wide and flat because characters are
+side by side, and three widths cover plates from 22 to 204\,px; the 3$\times$3 opening
+removes thin bridges to neighbouring objects; area and aspect rules come from the 5th--95th
+percentiles of development plates; the score counts the alternation of dark characters and
+bright background, which is what separates a plate from a bright, solid object.
+Fig.~\ref{fig:stages} shows every intermediate image of A, B and C on one image:
+A's gradient magnitude picks the long horizontal grille line, B's Sobel-$x$ suppresses it,
+and C groups the plate's strokes and chooses it by score. Fig.~\ref{fig:morph} shows the
+grouping in detail.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{stages_abc}
+\caption{Every stage of Pipelines A (top), B and C (bottom) on a development image:
+input with prediction (green) and truth (red), smoothed image, edge map, binary, cleaned
+mask(s). IoU 0.00, 0.79 and 0.81.}
+\label{fig:stages}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{morphology}
+\caption{Morphological grouping in C: the thresholded Sobel-$x$ map, the three closings
+followed by a 3$\times$3 opening, an elliptic SE for comparison (the plate splits), and
+the candidates that pass the rules (yellow) with the ground truth (red).}
+\label{fig:morph}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{block_C.png}
+\caption{Block diagram of the final pipeline (= Pipeline C); the red label on each arrow
+is the data type and range passed between stages. Diagrams of A, B and the baselines are
+in \texttt{report/figures/}.}
+\label{fig:block}
+\end{figure*}
+
+\subsection{NumPy implementations and hand-worked examples}
+Every stage exists as a NumPy function (22 in total, at least three per member) and the
+pipeline calls the equivalent library function for speed. \texttt{scripts/verify\_numpy.py}
+compares them on real development images (Table~\ref{tab:numpy}): 19 are identical, two
+differ by at most one gray level (OpenCV fixed-point rounding), and the frequency-domain Gaussian agrees with
+\texttt{GaussianBlur} to 0.4 gray levels once its anisotropic spatial $\sigma$
+($\sigma_x{=}Q/(2\pi D_0)$, $\sigma_y{=}P/(2\pi D_0)$ on the non-square padded $P{\times}Q$
+grid) and zero padding are matched. Two real bugs were found this way: our Gaussian kernel
+differed from OpenCV's (which uses fixed tables when $\sigma{=}0$ and size $\le7$), and our
+Otsu failed on a constant crop. Border handling is identical in both versions
+(\texttt{REFLECT\_101} for convolutions, replicate for the median, outside${=}1$ for erosion
+and $0$ for dilation, zero padding for the DFT).
+
+\begin{table}[t]
+\caption{Selected hand-worked examples (computed on paper, asserted in the unit tests)}
+\label{tab:hand}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.27\columnwidth}L{0.42\columnwidth}L{0.25\columnwidth}@{}}
+\toprule
+Operation (owner) & Input & Result \\
+\midrule
+Gray (M1) & $(R,G,B)=(200,100,50)$ & $59.8{+}58.7{+}5.7\rightarrow124$ \\
+Mean $3{\times}3$ (M2) & $5{\times}5$ of 10 with one 100 & valid size 3; all $=20$ \\
+Equalization (M2) & counts 2/3/2/2 at 50/100/150/200 & 0, 109, 182, 255 \\
+Median vs mean (M2) & $3{\times}3$ with one salt pixel & 60 vs 73 \\
+Sobel-$x$ (M3) & $5{\times}5$ step $10\rightarrow200$ & row 1: 0, 760, 760 \\
+Otsu (M3) & levels 20 (4), 60 (2), 200 (3) & $\sigma_B^2$: 3796.5 vs 6172.8, $t{=}60$ \\
+DFT (M3) & $[[1,2],[3,4]]$ & $[[10,-2],[-4,0]]$ \\
+Low-pass at $D{=}D_0$ (M3) & ideal / Butterworth $n{=}2$ / Gaussian & 1 / 0.5 / 0.607 \\
+Erosion, dilation (M4) & $3{\times}3$ block in $5{\times}5$, $3{\times}3$ SE & 1 pixel / 25 pixels \\
+Close, open (M4) & row $[1,0,1,0,1]$, $1{\times}3$ SE & all ones / all zeros \\
+Labelling (M4) & diagonal blocks & 1 object (8-c.), 3 (4-c.) \\
+Transitions (M4) & 9 alternating stripes & 8 per row \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{NumPy implementations vs the library on 5 development images (largest absolute
+difference; morphology on the real masks of C)}
+\label{tab:numpy}
+\centering\footnotesize
+\begin{tabular}{@{}lL{0.52\columnwidth}L{0.17\columnwidth}@{}}
+\toprule
+& NumPy function $\rightarrow$ library & Max diff \\
+\midrule
+M1 & gray $\rightarrow$ \texttt{cvtColor}; downsample $\rightarrow$ \texttt{resize(NEAREST)}; quantize $\rightarrow$ \texttt{LUT} & 1 / 0 / 0 \\
+M2 & \texttt{conv2d} $\rightarrow$ \texttt{filter2D}; Gaussian kernel, smoothing; equalization; median; max, min; arithmetic mean & 0, 0, 1, 0, 0, 0, 0, 0 \\
+M3 & Sobel-$x$, Sobel-$y$, Laplacian $\rightarrow$ OpenCV; Otsu $\rightarrow$ OpenCV, scikit-image; frequency Gaussian $\rightarrow$ \texttt{GaussianBlur} & 0, 0, 0, 0, 0, 0.40 \\
+M4 & erosion, dilation, closing, opening $\rightarrow$ OpenCV; hole filling $\rightarrow$ SciPy; labelling $\rightarrow$ \texttt{connectedComponents} & 0 pixels; same count and areas \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fifteen hand-worked examples (Table~\ref{tab:hand}, Appendix~\ref{app:hand}) are asserted
+by unit tests, so the code is checked against numbers computed on paper. Two of them in
+detail: Sobel-$x$ on a $5{\times}5$ patch with a vertical step $10\rightarrow200$ gives a
+$3{\times}3$ output (size $(N{-}F{+}2P)/S{+}1 = (5{-}3{+}0)/1{+}1$) of
+$[[0,760,760],[190,760,570],[570,760,190]]$, strongest on the step; and closing the row
+$[1,0,1,0,1]$ with a $1{\times}3$ SE gives $[1,1,1,1,1]$ (strokes joined), while opening
+gives all zeros, which is exactly the order effect of ablation A6.
+
+% =====================================================================================
+\section{Experiments}
+\subsection{Setup}
+Every run is a row of \texttt{experiments/log.csv} (run ID, date, author, pipeline, stage,
+method, parameters, seed, time, metric, split): 323 rows, 281 on development. Studies
+change one factor at a time from the reference C. All numbers below are development-set
+mean IoU (303 images) unless stated.
+
+\subsection{Design of Pipeline C}\label{sec:design}
+The first draft (one Otsu threshold, one $17{\times}3$ closing, score = edge density
+$\times$ extent) reached 0.165. To separate the two failure causes we measured a
+\emph{candidate ceiling}: the share of images where \emph{any} candidate has IoU $\ge 0.5$
+(Fig.~\ref{fig:design}). The draft chose the right candidate in 18.8\% of images although
+one existed in 36.0\%; the transition $\times$ contrast score closed that gap (35.3\% of
+36.6\%). Three threshold levels raised the ceiling to 46.9\% and three closing widths to
+60.7\%, giving the reference: \textbf{0.394, 46.9\% found}. In 39\% of images no candidate
+is correct, so grouping, not selection, is the main limit.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{design_c}
+\caption{Design steps of Pipeline C on the development set: chosen box vs best available
+candidate (ceiling).}
+\label{fig:design}
+\end{figure}
+
+\subsection{Parameter studies}
+Table~\ref{tab:studies} summarises the one-factor studies (all required ones and more).
+Point operations (negative, log, gamma, stretching, equalization) each correct a
+global defect (dark image, over-exposure, narrow histogram) that our images do not have;
+they reshape the histogram without separating the plate (Fig.~\ref{fig:enh}), and none
+improves IoU. Laplacian and gradient sharpening (which correct soft edges) hurt even more
+(0.363 and 0.160): they amplify every fine detail, so texture edges grow as much as the
+character strokes, and the gradient term turns every edge into a bright halo. Smoothing helps (none: 0.367), and the $5{\times}5$ Gaussian is best inside the
+detector, while for restoration the choice depends on the noise
+(Fig.~\ref{fig:rest}): the median is best on salt-and-pepper at every level
+(29.6\,dB vs 17.8\,dB input at $p{=}0.05$), the alpha-trimmed mean and median on Gaussian,
+Poisson and speckle; the contraharmonic mean is worse than the input on salt-and-pepper for
+both signs of $Q$ (each removes one impulse type and amplifies the other), and max/min are
+worst everywhere. In the frequency domain, $D_0 = 5\%$ of the padded width wipes out the
+strokes (IoU 0.135--0.217); at 20\% results match the spatial filter, and the ideal filter
+rings (overshoot 18.4 gray levels on a step against 0 for the Gaussian, Fig.~\ref{fig:ring}).
+Fig.~\ref{fig:specba} shows one image before and after a Gaussian low-pass
+($D_0=10\%$): the filter removes the outer part of the spectrum, which holds the noise
+\emph{and} the fine detail (character stroke edges, the texture of the road and the
+grille), while the low-frequency car shape and lighting stay; the removed part
+(bottom right) is mostly the noise grain plus the outlines of the characters, which is why
+a too-low cutoff destroys the plate.
+Sobel-$x$ beats Roberts, Prewitt, Sobel magnitude, Laplacian and LoG; Otsu beats a fixed and
+an adaptive threshold. No single closing width fits all plates, and the rectangle beats the
+ellipse, whose short top and bottom rows bridge gaps only along its middle row.
+
+\begin{table}[t]
+\caption{One-factor-at-a-time studies (development mean IoU)}
+\label{tab:studies}
+\centering\footnotesize
+\begin{tabular}{@{}lL{0.68\columnwidth}@{}}
+\toprule
+Factor & Values (reference in bold) \\
+\midrule
+Kernel size & $3{\times}3$ 0.377, \textbf{5$\times$5 0.394}, $7{\times}7$ 0.366 \\
+Smoothing & none 0.367, mean 0.355, median 0.357, \textbf{Gaussian 0.394} \\
+Cutoff $D_0$ (Gauss.) & 5\% 0.217, 10\% 0.356, 20\% 0.380 \\
+Detector & Roberts 0.382, Prewitt 0.375, Sobel mag. 0.375, \textbf{Sobel-$x$ 0.394}, Laplacian 0.364, LoG 0.327 \\
+Threshold & fixed 0.367, \textbf{Otsu 0.394}, adaptive 0.248 \\
+SE width & $11{\times}3$ 0.329, $17{\times}3$ 0.337, $23{\times}3$ 0.315, \textbf{9/17/31 0.394} \\
+SE shape & \textbf{rectangle 0.394}, ellipse 0.348 \\
+Enhancement & \textbf{none 0.394}, negative 0.395, stretch 0.395, gamma 0.5 0.348, gamma 1.5 0.370, log 0.290, equalization 0.345, black-hat 0.297 \\
+Sharpening & \textbf{none 0.394}, Laplacian ($c{=}1$) 0.363, gradient ($\alpha{=}0.5$) 0.160 \\
+Hole filling & \textbf{off 0.394}, on 0.385 (4$\times$ slower) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{restoration_heatmap}
+\caption{Restoration filters ($3{\times}3$): mean PSNR per noise model and level on 60
+development images (bold = best).}
+\label{fig:rest}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{spectrum_before_after}
+\caption{Frequency-domain smoothing of a noisy development image (Gaussian noise
+$\sigma=20$): input and its zero-padded centred spectrum, the Gaussian low-pass $H$
+($D_0=10\%$), the filtered image, the filtered spectrum and the removed part.}
+\label{fig:specba}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{enhancement_hist}
+\caption{Point operations on the lowest-contrast development image and their histograms
+(orange = plate pixels). Every operation reshapes the histogram, but none separates the
+plate from the rest; inside the detector none improves IoU (Table~\ref{tab:studies}).}
+\label{fig:enh}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{ringing}
+\caption{Ringing of frequency-domain low-pass filters on a step ($D_0{=}5\%$).}
+\label{fig:ring}
+\end{figure}
+
+\subsection{Ablation studies}
+Nine ablations (four required) each answer one question with everything else fixed
+(Table~\ref{tab:abl}). Morphology is the stage that makes the pipeline work (A5); the
+order of opening and closing matters a lot (A6, Fig.~\ref{fig:a6}): a $3{\times}3$ opening
+applied first erases strokes thinner than 3\,px before they can be joined. Equalization
+turns flat regions into texture edges that compete with the plate (A1,
+Fig.~\ref{fig:a1}). Under salt-and-pepper noise the median beats the mean on both PSNR and
+detection (A2). Wiener deconvolution of motion-blurred images gains +3.1\,dB, whereas the
+inverse filter loses 1.5\,dB because it divides by $|H|\approx0$ and amplifies noise (A9).
+
+\begin{table}[t]
+\caption{Ablations on the development set (mean IoU)}
+\label{tab:abl}
+\centering\footnotesize
+\begin{tabular}{@{}lL{0.42\columnwidth}L{0.36\columnwidth}@{}}
+\toprule
+& Question & Result \\
+\midrule
+A1 & equalization before edges? & without \textbf{0.394}, with 0.345 \\
+A2 & mean or median, salt-and-pepper $p{=}0.05$ (3 seeds)? & noisy 0.322$\pm$.024, mean 0.337$\pm$.010, \textbf{median 0.348$\pm$.005}; PSNR 17.8/24.1/\textbf{29.6}\,dB \\
+A3 & spatial or frequency smoothing? & \textbf{spatial 0.394}, Butterworth 0.394 (4--5$\times$ slower), Gaussian 0.380 \\
+A4 & Sobel-$x$ or LoG; threshold? & \textbf{Sobel-$x$+Otsu 0.394}; LoG best 0.358 (fixed); LoG+adaptive 0.001 \\
+A5 & morphology needed? & \textbf{with 0.394}, without 0.034 \\
+A6 & close$\to$open or open$\to$close? & \textbf{0.394} vs 0.245 \\
+A7 & Hough removal of long lines? & 0.394 / 0.393: no gain \\
+A8 & row linking or closing? & \textbf{closing 0.394}, linking 0.275--0.322 \\
+A9 & inverse or Wiener on blur? & Wiener $+$3.1\,dB, inverse $-$1.5\,dB; IoU 0.258$\rightarrow$0.337 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{ablation_a1}
+\caption{Ablation A1 on a development image: with equalization (bottom) the masks fill
+with texture and the plate is lost (IoU 0.74 $\rightarrow$ 0.13).}
+\label{fig:a1}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{ablation_a6}
+\caption{Ablation A6: opening before closing erases the thin strokes.}
+\label{fig:a6}
+\end{figure}
+
+\subsection{Choice of the final pipeline}
+The selection rule, fixed before the comparison, is the highest clean development IoU, ties
+($<$0.005) broken by fewer stages and then speed. Three variants tie the reference
+(Hough removal, row linking, Butterworth smoothing) but add a stage or time; a median
+pre-filter helps under noise but lowers the clean result to 0.370. The final pipeline is
+therefore the reference C, written with every parameter into \texttt{configs/final.yaml}
+and frozen.
+
+% =====================================================================================
+\section{Results and failure analysis}
+\subsection{Test set}
+The test set (130 images, 97 photos, 148 plates) was evaluated once
+(Table~\ref{tab:test}, Fig.~\ref{fig:testex}). The final pipeline reaches 0.308 mean IoU and
+33.8\% detection, about four times the baselines, finding 44 of 148 plates. It drops by
+0.086 from development: part of C's design was fitted to the development set, and the test
+number is the honest one. A and B swap places on test, so B's small development gain over A
+does not generalise; only C's gain is larger than this noise. Counted once per photo, the
+score is 0.267, because the test set's duplicated photos happen to be easier. Fig.~\ref{fig:testres} compares development and test for every pipeline
+and shows the per-image distribution: the final pipeline's IoU is bimodal (a plate is
+either found well or missed completely), which is why the standard deviation (0.336) is
+as large as the mean.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{test_results}
+\caption{Left: mean IoU on development (tuning) and test (once) for every pipeline.
+Right: per-image IoU on the test set for the simple baseline, Pipeline B and the final
+pipeline; the red line is the detection threshold 0.5.}
+\label{fig:testres}
+\end{figure}
+
+\begin{table}[t]
+\caption{Test-set results (run once). Found = IoU $\ge 0.5$}
+\label{tab:test}
+\centering\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Pipeline & Mean IoU (std) & Found & 97 photos & Plates & ms/img \\
+\midrule
+Trivial & 0.076 (0.186) & 5.4\% & 0.068 & 7 & 0.8 \\
+Simple & 0.081 (0.187) & 5.4\% & 0.069 & 7 & 1.0 \\
+A & 0.119 (0.257) & 12.3\% & 0.132 & 16 & 3.3 \\
+B & 0.105 (0.245) & 10.8\% & 0.115 & 14 & 4.2 \\
+\textbf{Final (C)} & \textbf{0.308} (0.336) & \textbf{33.8\%} & 0.267 & \textbf{44} & 9.1 \\
+\midrule
+\multicolumn{6}{@{}l}{Final, development set: 0.394, 46.9\%. Best test image Cars381 (0.94), worst 0.00.}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{test_examples}
+\caption{Test images, input (top) and final output (bottom) side by side: best, typical
+success, borderline and worst. Red = ground truth, green = prediction.}
+\label{fig:testex}
+\end{figure*}
+
+\textbf{Measurement output.} For every test image the evaluation writes one row of
+\texttt{experiments/test\_output\_table.csv}: the number of labelled objects in the cleaned
+masks (median 13), the number of candidates that pass the rules (median 13, range 1--44),
+the chosen box in original pixels with its area and aspect ratio, the plate score and the
+decision. The decision rule is ``plate found'' when at least one candidate passes the rules
+(the highest score wins) and ``no plate found'' otherwise. Every test image contains a
+plate and the pipeline always returned a box, so the median of 13 candidates is why the
+score, not the rules alone, decides the result.
+
+\textbf{How every pipeline fails.} Table~\ref{tab:failpipe} classifies the test
+predictions of all pipelines. The baselines and B mostly return a box covering the car or
+the background; A splits between that and another object. The final pipeline's shape rules
+nearly remove the ``too large'' failure, and its errors become choosing the wrong
+plate-sized object or covering only part of the plate.
+
+\begin{table}[t]
+\caption{Outcome of every pipeline on the 130 test images. Too large: box $>4\times$ the
+plate; elsewhere: no overlap; off target: overlap with IoU $<0.5$}
+\label{tab:failpipe}
+\centering\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Pipeline & Found & Too large & Elsewhere & Off target \\
+\midrule
+Trivial baseline & 7 & 107 & 9 & 7 \\
+Simple baseline & 7 & 107 & 7 & 9 \\
+A & 16 & 58 & 44 & 12 \\
+B & 14 & 87 & 17 & 12 \\
+\textbf{Final (C)} & \textbf{44} & 15 & 46 & 25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Robustness}
+The frozen pipeline was run on the test images under each noise model at three levels with
+three seeds (Table~\ref{tab:rob}, Fig.~\ref{fig:rob}). It degrades gracefully, keeping 68--80\%
+of its clean IoU at the strongest level; the standard deviation over seeds is at most 0.027.
+Light noise is absorbed by the Gaussian and Otsu; dense salt-and-pepper hurts most, because
+every white impulse is a strong $|G_x|$ response, which is exactly where A2's median helps.
+
+\begin{table}[t]
+\caption{Robustness on the test set: mean IoU $\pm$ std over seeds 0--2}
+\label{tab:rob}
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Noise (input PSNR) & Level 1 & Level 2 & Level 3 \\
+\midrule
+Gaussian $\sigma$=10/20/30 & .299$\pm$.010 & .258$\pm$.005 & .247$\pm$.016 \\
+Salt-pepper $p$=.02/.05/.10 & .317$\pm$.004 & .264$\pm$.010 & .208$\pm$.015 \\
+Speckle $v$=.01/.04/.09 & .280$\pm$.022 & .265$\pm$.006 & .235$\pm$.027 \\
+Poisson $\lambda$=1/.25/.111 & .290$\pm$.020 & .286$\pm$.027 & .217$\pm$.010 \\
+\midrule
+\multicolumn{4}{@{}l}{Clean: 0.308. Input PSNR at level 3: 14.8--19.2\,dB.}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\columnwidth]{robustness}
+\caption{Test IoU against the PSNR of the noisy input (mean $\pm$ std over 3 seeds).}
+\label{fig:rob}
+\end{figure}
+
+\textbf{Restoration on the test set.} With the filters chosen on development, the median
+raises the PSNR of salt-and-pepper ($p{=}0.05$) test images from 17.8 to 30.0\,dB
+(+12.2$\pm$3.3\,dB, MSE 1088$\rightarrow$85, every image improved; the mean reaches only
+24.2\,dB), and Wiener ($K{=}0.01$) raises 9-px motion-blurred images from 25.0 to 27.7\,dB
+(119 of 130 images improved). Fig.~\ref{fig:resttest} shows input, output and reference
+side by side.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{restoration_test}
+\caption{A test image: degraded input, restored output, clean reference (salt-and-pepper
+$\rightarrow$ median, top; motion blur $\rightarrow$ Wiener, bottom).}
+\label{fig:resttest}
+\end{figure}
+
+\subsection{Failure analysis}
+The final pipeline misses (IoU $<0.5$) 86 test images, 61 of them with IoU 0, so we
+diagnosed \emph{all} 86 automatically, stage by stage, and inspected the 36 worst by eye
+on figures showing every stage (Fig.~\ref{fig:fail}). Table~\ref{tab:fail} gives both views.
+The automatic diagnosis asks where the plate was lost; the visual inspection asks why.
+
+\begin{table}[t]
+\caption{Failure categories of the final pipeline on the test set}
+\label{tab:fail}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.5\columnwidth}cL{0.3\columnwidth}@{}}
+\toprule
+Where the plate was lost (all 86) & n & Stage responsible \\
+\midrule
+plate object found, removed by a rule & 31 & selection rules \\
+valid candidate, another scored higher & 21 & plate score \\
+plate merged into a larger object & 15 & closing after edges \\
+several plates, one box returned & 7 & task definition \\
+plate barely in the edge map & 7 & edges, threshold \\
+edges never form one object & 5 & closing \\
+\midrule
+Why (36 inspected) & n & Spec cause \\
+\midrule
+busy texture beats a small plate & 10 & scale, clutter \\
+visible plate rejected (close-up, long, tilted, cartoon) & 9 & unusual scale \\
+several plates (collage, traffic) & 6 & many objects \\
+low gray contrast / dark & 5 & contrast, lighting \\
+grille, badge or livery denser & 4 & competing edges \\
+model-name dummy plate labelled & 2 & annotation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{failures}
+\caption{Test failures with every stage: input (green prediction, red truth), smoothed,
+$|G_x|$, Otsu binary, union of the nine masks, candidates. From top: an old car whose
+grille wins, a close-up whose clean plate blob is wider than 5:1, a duplicate photo
+rejected by the aspect rule, a winding road where foliage wins.}
+\label{fig:fail}
+\end{figure*}
+
+Two data effects inflate the count: one photo appears four times among the failures (all
+rejected by the aspect rule), and a green plate with light characters almost disappears in
+gray. The \textbf{most common failure} is ``rejected by the selection rules'' (36\% of test
+failures, also the top category on development: 51 of 161): the 5th--95th percentile limits
+reject, by design, the most extreme plates (close-ups above 14.6\% of the image, long plates
+wider than 5:1, ring-shaped blobs with extent $<0.45$).
+
+\textbf{Fix, tested on development only.} Widening area and aspect to the 1st--99th
+percentiles, measuring extent on the hole-filled object, and multiplying the score by
+Otsu's separability $\eta=\sigma_B^2/\sigma_T^2$ each changes development IoU by at most
+$+0.002$ (best: 0.396, 47.9\%). The diagnosis explains why: widening the rules lets plates
+through (rejections 51$\rightarrow$44) but most of them now lose at selection (39$\rightarrow$43),
+because texture also has many high-contrast transitions; the rules were hiding a weakness
+of the score. We therefore propose a \emph{character-height check} in the score (in a
+plate the dark strokes span 50--80\% of the box height) as version 1.1, to be evaluated on
+new data rather than on this test set again. Fig.~\ref{fig:fail2} shows the other main categories: several plates
+in collages and traffic, and a busy street where texture wins.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{failures2}
+\caption{More test failures with every stage: a rear view whose plate blob is wider than
+5:1 (rejected), a traffic scene with two tiny plates, and a four-car collage (several
+plates, one box).}
+\label{fig:fail2}
+\end{figure*}
+
+\subsection{Lessons}
+(1) The image analysis predicted the result before any pipeline existed: plates are not an
+intensity class, so both intensity baselines fail, and their vertical-edge spectrum made
+Sobel-$x$ the right detector. (2) Measuring a \emph{candidate ceiling} separated grouping
+errors from selection errors and guided every design step. (3) Data hygiene mattered as much
+as algorithms: duplicates would have leaked into the test set, and transparent PNGs would
+have shown black backgrounds. (4) A rule or a stage can hide the weakness of the next one;
+only a stage-by-stage diagnosis showed that relaxing the rules moves failures into the
+score. (5) Tuning on the development set overstated the test result by 0.086 IoU, which
+only an untouched test set could reveal.
+
+% =====================================================================================
+\section{Deployment: runnable pipeline and demo}
+\texttt{configs/final.yaml} holds every method and parameter. One entry point,
+\texttt{python -m src.run\_pipeline image.png} (or \texttt{run\_pipeline(path)}), returns
+the output image with the plate box and the plate outline (boundary extraction
+$\beta(A)=A-(A\ominus B)$), the decision with the box in original pixels, and every stage
+image. A Gradio app \cite{gradio} (\texttt{python -m app.app}, \texttt{--share} in Colab)
+shows all stages, the candidates and the time per stage (Fig.~\ref{fig:demo}). The
+pipeline needs 9.0\,ms per image (selection 5.3, edges 1.9, morphology 1.2, threshold 0.5,
+smoothing 0.1\,ms); the whole test set takes 1.2\,s, far inside the 10-minute limit. Selection is the most expensive stage because it binarises and
+scans every candidate crop (Table~\ref{tab:time}).
+
+\begin{table}[t]
+\caption{Time per stage of the final pipeline on the 130 test images (ms)}
+\label{tab:time}
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Stage & mean & median & max \\
+\midrule
+Gaussian smoothing & 0.13 & 0.12 & 0.73 \\
+Sobel-$x$ and scaling & 1.86 & 1.83 & 4.39 \\
+Otsu + 3 levels & 0.47 & 0.46 & 1.16 \\
+Morphology (9 masks) & 1.23 & 1.17 & 2.96 \\
+Rules + plate score & 5.28 & 4.92 & 12.45 \\
+\midrule
+Total (without file loading) & 8.97 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{demo}
+\caption{The Gradio demo on a test image never used for tuning: input, output and every
+stage. The plate becomes one clean blob (stage 5) but is wider than the aspect limit, so
+the box goes to a logo, a live example of the most common failure.}
+\label{fig:demo}
+\end{figure}
+
+% =====================================================================================
+\section{Limitations, ethics and future work}
+\textbf{Limitations.} One box per image cannot find every plate of a multi-plate scene:
+the 10 multi-plate test images hold 28 plates, of which at most 10 can be found; the hard shape rules reject unusual plates; busy texture beats small
+plates; a single grayscale channel loses coloured plates; the development result
+overstates the test result by 0.086 IoU; and the ground truth itself agrees only to IoU 0.80
+between copies.
+\textbf{Ethics.} Plate localization is the first step of systems that identify people's
+vehicles. Errors have unequal costs (a fine for the wrong car), so the box should go to a
+human check when the score is low; plates are personal data and stored images need a
+purpose, a retention limit and protection. Our dataset is CC0, but its web photos were not
+taken with the owners' consent for this use.
+\textbf{Future work.} A character-height term in the score, returning all candidates above a
+score for multi-plate images, a colour channel (or saturation) for coloured plates,
+processing small regions at higher resolution, and a median pre-filter when impulse noise
+is detected.
+
+% =====================================================================================
+\textbf{Use of AI assistants (rule 8).} An AI coding assistant (Claude) was used as a
+help: to draft parts of the code, the study scripts, the notebooks and this report from
+the team's plan, and to check numbers against the result files. Every experiment was run
+from the repository and every number is reproducible from it. The team reviewed all code
+and is responsible for it and examined on it. External sources are the dataset
+\cite{kaggle}, the libraries \cite{opencv,skimage,scipy,numpy,gradio} and the methods
+cited in the text; no code was copied from public notebooks.
+
+\section{Team contributions}
+\begin{table}[h]
+\caption{Contributions (every member wrote NumPy code and ran experiments)}
+\label{tab:team}
+\centering\scriptsize
+\begin{tabular}{@{}L{0.17\columnwidth}L{0.21\columnwidth}L{0.31\columnwidth}L{0.23\columnwidth}@{}}
+\toprule
+Member & Work package & Files & Experiments \\
+\midrule
+Habiba Ahmed (M1) & data, metrics, pipelines, evaluation lead & \texttt{data.py}, \texttt{metrics.py}, \texttt{pipeline.py}, \texttt{evaluate.py}, scripts & split, baselines, resolution study, design of C, A7, A8, final choice, robustness \\
+Saja Ayman (M2) & enhancement, restoration & \texttt{enhancement.py}, \texttt{restoration.py} & enhancement, smoothing, kernel size, restoration grid, A1, A2, A9 \\
+Sagda Mahmoud (M3) & frequency, segmentation & \texttt{frequency.py}, \texttt{segmentation.py} & spectra, $D_0$ study, detectors, thresholds, A3, A4 \\
+Haneen Ehab (M4) & morphology, selection, failures, demo & \texttt{morphology.py}, \texttt{run\_pipeline.py}, \texttt{app/} & GT check, SE size/shape, A5, A6, test evaluation, failure analysis, fix \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================================
+\FloatBarrier
+\begin{thebibliography}{99}\footnotesize
+\bibitem{du2013} S. Du, M. Ibrahim, M. Shehata, and W. Badawy, ``Automatic license plate
+recognition (ALPR): A state-of-the-art review,'' \emph{IEEE Trans. Circuits Syst. Video
+Technol.}, vol. 23, no. 2, pp. 311--325, 2013.
+\bibitem{anag2008} C.-N. E. Anagnostopoulos, I. E. Anagnostopoulos, I. D. Psoroulas,
+V. Loumos, and E. Kayafas, ``License plate recognition from still images and video
+sequences: A survey,'' \emph{IEEE Trans. Intell. Transp. Syst.}, vol. 9, no. 3,
+pp. 377--391, 2008.
+\bibitem{gonzalez} R. C. Gonzalez and R. E. Woods, \emph{Digital Image Processing}, 4th ed.
+Pearson, 2018.
+\bibitem{otsu} N. Otsu, ``A threshold selection method from gray-level histograms,''
+\emph{IEEE Trans. Syst., Man, Cybern.}, vol. 9, no. 1, pp. 62--66, 1979.
+\bibitem{immerkaer} J. Immerk{\ae}r, ``Fast noise variance estimation,'' \emph{Comput. Vis.
+Image Underst.}, vol. 64, no. 2, pp. 300--302, 1996.
+\bibitem{hough} R. O. Duda and P. E. Hart, ``Use of the Hough transformation to detect
+lines and curves in pictures,'' \emph{Commun. ACM}, vol. 15, no. 1, pp. 11--15, 1972.
+\bibitem{voc2010} M. Everingham, L. Van Gool, C. K. I. Williams, J. Winn, and A. Zisserman,
+``The PASCAL visual object classes (VOC) challenge,'' \emph{Int. J. Comput. Vis.}, vol. 88,
+pp. 303--338, 2010.
+\bibitem{kaggle} Larxel (A. Mavrommatis), ``Car License Plate Detection,'' Kaggle, 2020.
+[Online]. Available: kaggle.com/datasets/andrewmvd/car-plate-detection
+\bibitem{opencv} G. Bradski, ``The OpenCV library,'' \emph{Dr. Dobb's J. Softw. Tools}, 2000.
+\bibitem{skimage} S. van der Walt \emph{et al.}, ``scikit-image: image processing in
+Python,'' \emph{PeerJ}, vol. 2, e453, 2014.
+\bibitem{scipy} P. Virtanen \emph{et al.}, ``SciPy 1.0: fundamental algorithms for scientific
+computing in Python,'' \emph{Nat. Methods}, vol. 17, pp. 261--272, 2020.
+\bibitem{numpy} C. R. Harris \emph{et al.}, ``Array programming with NumPy,''
+\emph{Nature}, vol. 585, pp. 357--362, 2020.
+\bibitem{gradio} A. Abid \emph{et al.}, ``Gradio: Hassle-free sharing and testing of ML
+models in the wild,'' arXiv:1906.02569, 2019.
+\end{thebibliography}
+
+% =====================================================================================
+\appendix
+\section{Hand-worked examples}\label{app:hand}
+\footnotesize
+Each example is asserted in \texttt{tests/test\_hand\_examples.py}; full working in
+\texttt{report/notes/hand\_examples.md}.
+\textbf{Gray}: $(200,100,50)\rightarrow59.8{+}58.7{+}5.7=124$.
+\textbf{Downsample/quantize}: $4{\times}4\rightarrow$ rows/cols 0,2; $L{=}4$: $v\,//\,64\cdot64$.
+\textbf{Mean $3{\times}3$} on a 10-patch with one 100: every valid output $(80{+}100)/9=20$.
+\textbf{Equalization} of counts 2,3,2,2 at 50/100/150/200: $s=\mathrm{round}((c{-}2)\,255/7)
+\rightarrow0,109,182,255$.
+\textbf{Median vs mean} with a salt pixel: 60 vs 73.
+\textbf{Sobel-$x$}: see Section III-C.
+\textbf{Otsu} on levels 20 (4), 60 (2), 200 (3): $\sigma_B^2(20)=3796.5$, $\sigma_B^2(60)=6172.8$,
+so $t=60$.
+\textbf{DFT} of $[[1,2],[3,4]]$: $F=[[10,-2],[-4,0]]$; at $D{=}D_0$: ideal 1, Butterworth
+($n{=}2$) 0.5, Gaussian $e^{-1/2}=0.607$.
+\textbf{Erosion/dilation} of a $3{\times}3$ block in $5{\times}5$: 1 pixel / 25 pixels.
+\textbf{Closing/opening} of $[1,0,1,0,1]$: all ones / all zeros.
+\textbf{Hole filling} of a ring: 9 pixels.
+\textbf{Labelling} of diagonal blocks: 1 object (8-conn.), 3 objects (4-conn.).
+\textbf{Character transitions} of 9 alternating stripes: 8 per row.
+\textbf{Boundary} of a $3{\times}3$ block: the 8-pixel ring.
+
+\end{document}

@@ -6,7 +6,7 @@ scipy==1.18.1
 matplotlib==3.11.2
 pandas==3.0.5
 PyYAML==6.0.3
-pillow==13.0.0.post1
+pillow==13.0.0
 gradio==6.33.0
 pytest==9.1.1
 nbformat==5.11.1
