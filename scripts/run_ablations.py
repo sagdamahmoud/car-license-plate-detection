@@ -93,7 +93,26 @@ def a2():
     pd.DataFrame(rows).groupby("seed").mean().to_csv(OUT / "w13_A2_psnr.csv")
 
 
-ALL = dict(A1=a1, A2=a2)
+def a3():
+    ablation("A3", "spatial or frequency-domain smoothing?", "M3", "smoothing",
+             [("no smoothing", {"smooth": "none"}),
+              ("spatial Gaussian 5x5 (reference)", {}),
+              ("frequency Gaussian D0=20%", {"smooth": "frequency", "freq_kind": "gaussian",
+                                             "d0_frac": 0.20}),
+              ("frequency Butterworth D0=20%", {"smooth": "frequency",
+                                                "freq_kind": "butterworth", "d0_frac": 0.20})])
+
+
+def a4():
+    v = []
+    for e, en in (("Sobel-x", "sobel_x"), ("LoG", "log")):
+        for t, tc in (("fixed t=100", {"threshold": "fixed", "t": 100}), ("Otsu", {}),
+                      ("adaptive", {"threshold": "adaptive"})):
+            v.append((f"{e} + {t}", {"edge": en, **tc}))
+    ablation("A4", "Sobel-x or LoG, and which threshold?", "M3", "edges", v)
+
+
+ALL = dict(A1=a1, A2=a2, A3=a3, A4=a4)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

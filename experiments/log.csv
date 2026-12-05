@@ -226,3 +226,13 @@ R0224,2026-12-04,M2,C,restoration,noisy + mean 3x3,prefilter=mean,2,dev,303,3.09
 R0225,2026-12-04,M2,C,restoration,noisy + median 3x3,prefilter=median,0,dev,303,3.0,0.3505,0.4026,,ablation:A2 mean or median under salt-and-pepper p=0.05?
 R0226,2026-12-04,M2,C,restoration,noisy + median 3x3,prefilter=median,1,dev,303,3.0,0.3416,0.3927,,ablation:A2 mean or median under salt-and-pepper p=0.05?
 R0227,2026-12-04,M2,C,restoration,noisy + median 3x3,prefilter=median,2,dev,303,3.0,0.3526,0.4059,,ablation:A2 mean or median under salt-and-pepper p=0.05?
+R0228,2026-12-04,M3,C,smoothing,no smoothing,smooth=none,0,dev,303,2.71,0.3671,0.4356,,ablation:A3 spatial or frequency-domain smoothing?
+R0229,2026-12-04,M3,C,smoothing,spatial Gaussian 5x5 (reference),reference,0,dev,303,2.75,0.3944,0.4686,,ablation:A3 spatial or frequency-domain smoothing?
+R0230,2026-12-04,M3,C,smoothing,frequency Gaussian D0=20%,"smooth=frequency, freq_kind=gaussian, d0_frac=0.2",0,dev,303,13.2,0.3802,0.4455,,ablation:A3 spatial or frequency-domain smoothing?
+R0231,2026-12-04,M3,C,smoothing,frequency Butterworth D0=20%,"smooth=frequency, freq_kind=butterworth, d0_frac=0.2",0,dev,303,14.15,0.3941,0.4686,,ablation:A3 spatial or frequency-domain smoothing?
+R0232,2026-12-04,M3,C,edges,Sobel-x + fixed t=100,"edge=sobel_x, threshold=fixed, t=100",0,dev,303,2.61,0.3667,0.4191,,"ablation:A4 Sobel-x or LoG, and which threshold?"
+R0233,2026-12-04,M3,C,edges,Sobel-x + Otsu,edge=sobel_x,0,dev,303,3.15,0.3944,0.4686,,"ablation:A4 Sobel-x or LoG, and which threshold?"
+R0234,2026-12-04,M3,C,edges,Sobel-x + adaptive,"edge=sobel_x, threshold=adaptive",0,dev,303,1.7,0.2475,0.2805,,"ablation:A4 Sobel-x or LoG, and which threshold?"
+R0235,2026-12-04,M3,C,edges,LoG + fixed t=100,"edge=log, threshold=fixed, t=100",0,dev,303,2.94,0.3578,0.4059,,"ablation:A4 Sobel-x or LoG, and which threshold?"
+R0236,2026-12-04,M3,C,edges,LoG + Otsu,edge=log,0,dev,303,2.8,0.3275,0.3795,,"ablation:A4 Sobel-x or LoG, and which threshold?"
+R0237,2026-12-04,M3,C,edges,LoG + adaptive,"edge=log, threshold=adaptive",0,dev,303,1.3,0.0006,0.0,,"ablation:A4 Sobel-x or LoG, and which threshold?"
