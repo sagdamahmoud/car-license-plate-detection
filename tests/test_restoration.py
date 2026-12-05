@@ -34,3 +34,15 @@ def test_contraharmonic_sign_of_q():
 def test_arithmetic_by_hand():
     img = np.array([[10, 10, 10], [10, 100, 10], [10, 10, 10]], np.uint8)
     assert r.arithmetic_mean(img, 3)[1, 1] == 20  # (8*10 + 100) / 9 = 20
+
+
+def test_inverse_and_wiener_undo_a_noise_free_blur():
+    """Without noise, inverse filtering (and Wiener with K -> 0) recovers the image."""
+    rng = np.random.default_rng(0)
+    img = rng.integers(0, 256, (32, 48)).astype(np.uint8)
+    psf = r.motion_psf(5)
+    g = r.blur(img, psf)
+    assert np.abs(g.mean() - img.mean()) < 1e-6  # PSF sums to 1: brightness kept
+    assert np.abs(r.inverse_filter(g, psf, eps=1e-6).astype(int) - img).max() <= 1
+    assert np.abs(r.wiener_filter(g, psf, k=1e-9).astype(int) - img).max() <= 1
+    assert np.isclose(r.gaussian_psf(15, 2.0).sum(), 1.0)
