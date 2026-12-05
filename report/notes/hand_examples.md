@@ -40,3 +40,49 @@ First row 10, 50, 90, 130 → **0, 0, 64, 128**; the downsampled image becomes
 **[[0, 64], [0, 64]]**.
 
 ---------------------------------------------------------------------------------------
+
+## M2 · Enhancement and restoration
+
+### 3. Convolution / mean filter `enhancement.conv2d` with a 3×3 box kernel
+
+```
+P = [[10, 10,  10, 10, 10],
+     [10, 10,  10, 10, 10],
+     [10, 10, 100, 10, 10],
+     [10, 10,  10, 10, 10],
+     [10, 10,  10, 10, 10]]      kernel = 1/9 × ones(3, 3)
+```
+Without padding: output size = (5 − 3 + 0)/1 + 1 = **3 × 3**. Every 3×3 window
+contains the centre pixel, so every output = (8 × 10 + 100)/9 = **20**.
+With 'same' size and reflect padding the corner window is all 10 → **10**; the centre
+stays **20**. The single bright pixel is spread over a 3×3 area at 1/9 of its height,
+which is why a mean filter blurs impulses instead of removing them.
+
+### 4. Histogram equalization `enhancement.hist_equalize`
+
+```
+img = [[ 50,  50, 100],
+       [100, 100, 150],
+       [150, 200, 200]]     (9 pixels)
+```
+| r | count | cdf | s = round((cdf − cdf_min) × 255 / (9 − cdf_min)), cdf_min = 2 |
+|---|---|---|---|
+| 50 | 2 | 2 | 0 |
+| 100 | 3 | 5 | round(3 × 255 / 7) = round(109.3) = **109** |
+| 150 | 2 | 7 | round(5 × 255 / 7) = round(182.1) = **182** |
+| 200 | 2 | 9 | **255** |
+
+Output **[[0, 0, 109], [109, 109, 182], [182, 255, 255]]**: the four levels are spread
+over the whole 0–255 range, the most frequent one (100) gets the biggest step.
+
+### 5. Median filter vs mean with a salt pixel `restoration.median_filter`
+
+```
+p = [[10,  20, 30],
+     [40, 255, 60],
+     [70,  80, 90]]
+```
+Sorted window: 10 20 30 40 **60** 70 80 90 255 → median **60** (the salt is ignored).
+Mean: (10+20+30+40+255+60+70+80+90)/9 = 655/9 = 72.8 → **73** (pulled up by the salt).
+
+---------------------------------------------------------------------------------------
