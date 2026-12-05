@@ -1,0 +1,25 @@
+# PROVISIONAL final configuration (Week 12): a copy of the reference Pipeline C
+# so that run_pipeline and the demo have a config. The final pipeline is chosen
+# on the dev set and frozen in Week 13; until then evaluate refuses the test set.
+frozen: false
+width: 400
+enhance: none
+smooth: gaussian
+ksize: 5
+edge: sobel_x
+edge_norm: p99.5          # divide |Gx| by its 99.5th percentile, clip at 255
+threshold: otsu
+thresh_mult: [1.0, 1.5, 2.0]   # candidates at 3 threshold levels (t, 1.5t, 2t)
+closings: [[9, 3], [17, 3], [31, 5]]  # 3 closing widths: plates are 22-204 px wide
+se_shape: rect
+open_size: 3
+order: close_open
+fill_holes: false
+min_area: 0
+select: rules
+score: trans_contrast     # char transitions x gray std inside the candidate
+min_area_frac: 0.0023
+max_area_frac: 0.146
+aspect_min: 1.39
+aspect_max: 5.0
+min_extent: 0.45

@@ -1,0 +1,8 @@
+# Pipeline A: gradient magnitude + fixed global threshold + largest object
+width: 400
+enhance: none
+smooth: none
+edge: sobel_mag
+threshold: fixed
+t: 100
+select: largest
