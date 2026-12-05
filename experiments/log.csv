@@ -241,3 +241,10 @@ R0239,2026-12-04,M4,C,morphology,"no closing/opening, same rules + score","closi
 R0240,2026-12-04,M4,C,morphology,"no morphology, largest object (= B's selection)","closings=[None], open_size=0, select=largest, thresh_mult=[1.0]",0,dev,303,0.82,0.0329,0.0099,,ablation:A5 is morphology needed?
 R0241,2026-12-04,M4,C,morphology,closing then opening (reference),reference,0,dev,303,2.87,0.3944,0.4686,,"ablation:A6 close then open, or open then close?"
 R0242,2026-12-04,M4,C,morphology,opening then closing,order=open_close,0,dev,303,2.89,0.2446,0.2574,,"ablation:A6 close then open, or open then close?"
+R0243,2026-12-04,M1,C,edges,no line removal (reference),reference,0,dev,303,6.1,0.3944,0.4686,,ablation:A7 does removing long Hough lines help?
+R0244,2026-12-04,M1,C,edges,remove lines > 0.6 H,remove_lines=0.6,0,dev,303,8.2,0.3944,0.4686,,ablation:A7 does removing long Hough lines help?
+R0245,2026-12-04,M1,C,edges,remove lines > 0.4 H,remove_lines=0.4,0,dev,303,7.86,0.3928,0.4653,,ablation:A7 does removing long Hough lines help?
+R0246,2026-12-04,M1,C,morphology,closing 9/17/31 (reference),reference,0,dev,303,2.85,0.3944,0.4686,,ablation:A8 row edge linking or morphological closing?
+R0247,2026-12-04,M1,C,morphology,"row linking, gaps <= 8 px","closings=[None], link_gap=8",0,dev,303,3.43,0.2748,0.2739,,ablation:A8 row edge linking or morphological closing?
+R0248,2026-12-04,M1,C,morphology,"row linking, gaps <= 16 px","closings=[None], link_gap=16",0,dev,303,3.74,0.3217,0.3795,,ablation:A8 row edge linking or morphological closing?
+R0249,2026-12-04,M1,C,morphology,row linking 8 + closing,link_gap=8,0,dev,303,9.37,0.3944,0.4686,,ablation:A8 row edge linking or morphological closing?

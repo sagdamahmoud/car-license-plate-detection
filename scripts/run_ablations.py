@@ -128,7 +128,22 @@ def a6():
               ("opening then closing", {"order": "open_close"})])
 
 
-ALL = dict(A1=a1, A2=a2, A3=a3, A4=a4, A5=a5, A6=a6)
+def a7():
+    ablation("A7", "does removing long Hough lines help?", "M1", "edges",
+             [("no line removal (reference)", {}),
+              ("remove lines > 0.6 H", {"remove_lines": 0.6}),
+              ("remove lines > 0.4 H", {"remove_lines": 0.4})])
+
+
+def a8():
+    ablation("A8", "row edge linking or morphological closing?", "M1", "morphology",
+             [("closing 9/17/31 (reference)", {}),
+              ("row linking, gaps <= 8 px", {"closings": [None], "link_gap": 8}),
+              ("row linking, gaps <= 16 px", {"closings": [None], "link_gap": 16}),
+              ("row linking 8 + closing", {"link_gap": 8})])
+
+
+ALL = dict(A1=a1, A2=a2, A3=a3, A4=a4, A5=a5, A6=a6, A7=a7, A8=a8)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
