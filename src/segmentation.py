@@ -1,4 +1,4 @@
-"""Edge detection, thresholding and edge linking (NumPy + OpenCV)."""
+"""Edge detection, thresholding, edge linking and Hough (NumPy + OpenCV)."""
 import cv2
 import numpy as np
 
@@ -104,4 +104,30 @@ def link_rows(binary, max_gap):
         for a, g in zip(idx[:-1][(gaps > 1) & (gaps <= max_gap + 1)],
                         gaps[(gaps > 1) & (gaps <= max_gap + 1)]):
             out[y, a:a + g] = 255
+    return out
+
+
+def hough_lines(binary, min_len=40, max_gap=5, threshold=40):
+    """Probabilistic Hough transform; returns a list of (x1, y1, x2, y2) segments.
+
+    binary: uint8 {0, 255}. Each edge pixel votes for every line rho = x cos(theta) +
+    y sin(theta) through it (1 px x 1 degree accumulator); OpenCV's probabilistic
+    version keeps segments of at least min_len px with gaps of at most max_gap px.
+    """
+    lines = cv2.HoughLinesP(binary, 1, np.pi / 180, threshold,
+                            minLineLength=min_len, maxLineGap=max_gap)
+    if lines is None:
+        return []
+    return [tuple(int(v) for v in ln) for ln in lines.reshape(-1, 4)]
+
+
+def remove_long_lines(binary, min_len, max_gap=3, thickness=3):
+    """Erase every straight segment of at least min_len px (ablation A7).
+
+    A plate character stroke is at most ~0.6 x plate height, while poles, pillars and
+    door edges are long; the segments found by hough_lines are drawn in black.
+    """
+    out = binary.copy()
+    for x1, y1, x2, y2 in hough_lines(binary, min_len, max_gap, max(min_len // 2, 1)):
+        cv2.line(out, (x1, y1), (x2, y2), 0, thickness)
     return out
