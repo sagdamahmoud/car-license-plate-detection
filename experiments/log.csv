@@ -319,3 +319,6 @@ R0317,2026-12-04,M4,final,selection,fix 1 + fix 2,"min_area_frac=0.0012, max_are
 R0318,2026-12-04,M4,final,selection,fix 3: score x Otsu separability eta,score=trans_contrast_eta,0,dev,303,3.11,0.3916,0.4719,,failure fix tested on dev (W13-T5)
 R0319,2026-12-04,M4,final,selection,fix 1 + fix 3,"min_area_frac=0.0012, max_area_frac=0.2793, aspect_min=1.11, aspect_max=5.46, score=trans_contrast_eta",0,dev,303,3.48,0.3964,0.4785,,failure fix tested on dev (W13-T5)
 R0320,2026-12-04,M4,final,selection,fix 1 + fix 2 + fix 3,"min_area_frac=0.0012, max_area_frac=0.2793, aspect_min=1.11, aspect_max=5.46, extent_filled=True, score=trans_contrast_eta",0,dev,303,7.44,0.3873,0.4653,,failure fix tested on dev (W13-T5)
+R0321,2026-12-04,M2,C,enhancement,none (reference),reference,0,dev,303,6.39,0.3944,0.4686,,study:sharpening
+R0322,2026-12-04,M2,C,enhancement,Laplacian sharpening c=1,"enhance=laplacian_sharpen, sharpen_c=1.0",0,dev,303,3.24,0.3629,0.4389,,study:sharpening
+R0323,2026-12-04,M2,C,enhancement,gradient sharpening alpha=0.5,"enhance=gradient_sharpen, sharpen_alpha=0.5",0,dev,303,4.28,0.1596,0.1419,,study:sharpening
