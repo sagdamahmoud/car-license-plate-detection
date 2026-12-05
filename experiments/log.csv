@@ -248,3 +248,19 @@ R0246,2026-12-04,M1,C,morphology,closing 9/17/31 (reference),reference,0,dev,303
 R0247,2026-12-04,M1,C,morphology,"row linking, gaps <= 8 px","closings=[None], link_gap=8",0,dev,303,3.43,0.2748,0.2739,,ablation:A8 row edge linking or morphological closing?
 R0248,2026-12-04,M1,C,morphology,"row linking, gaps <= 16 px","closings=[None], link_gap=16",0,dev,303,3.74,0.3217,0.3795,,ablation:A8 row edge linking or morphological closing?
 R0249,2026-12-04,M1,C,morphology,row linking 8 + closing,link_gap=8,0,dev,303,9.37,0.3944,0.4686,,ablation:A8 row edge linking or morphological closing?
+R0250,2026-12-04,M2,restoration,deblur,blurred,"psf=gaussian PSF sigma=2, noise sigma=2","0,1,2",dev,60,,,,22.607,ablation:A9 inverse or Wiener on blurred images?
+R0251,2026-12-04,M2,restoration,deblur,blurred,"psf=motion 9 px, noise sigma=2","0,1,2",dev,60,,,,24.394,ablation:A9 inverse or Wiener on blurred images?
+R0252,2026-12-04,M2,restoration,deblur,inverse,"psf=gaussian PSF sigma=2, noise sigma=2","0,1,2",dev,60,,,,21.268,ablation:A9 inverse or Wiener on blurred images?
+R0253,2026-12-04,M2,restoration,deblur,inverse,"psf=motion 9 px, noise sigma=2","0,1,2",dev,60,,,,22.881,ablation:A9 inverse or Wiener on blurred images?
+R0254,2026-12-04,M2,restoration,deblur,wiener K=0.001,"psf=gaussian PSF sigma=2, noise sigma=2","0,1,2",dev,60,,,,25.053,ablation:A9 inverse or Wiener on blurred images?
+R0255,2026-12-04,M2,restoration,deblur,wiener K=0.001,"psf=motion 9 px, noise sigma=2","0,1,2",dev,60,,,,22.988,ablation:A9 inverse or Wiener on blurred images?
+R0256,2026-12-04,M2,restoration,deblur,wiener K=0.01,"psf=gaussian PSF sigma=2, noise sigma=2","0,1,2",dev,60,,,,25.514,ablation:A9 inverse or Wiener on blurred images?
+R0257,2026-12-04,M2,restoration,deblur,wiener K=0.01,"psf=motion 9 px, noise sigma=2","0,1,2",dev,60,,,,27.497,ablation:A9 inverse or Wiener on blurred images?
+R0258,2026-12-04,M2,restoration,deblur,wiener K=0.05,"psf=gaussian PSF sigma=2, noise sigma=2","0,1,2",dev,60,,,,23.65,ablation:A9 inverse or Wiener on blurred images?
+R0259,2026-12-04,M2,restoration,deblur,wiener K=0.05,"psf=motion 9 px, noise sigma=2","0,1,2",dev,60,,,,26.127,ablation:A9 inverse or Wiener on blurred images?
+R0260,2026-12-04,M2,C,deblur,motion-blurred input,"psf=motion 9 px, noise sigma=2, wiener K=0.01",0,dev,303,5.75,0.2538,0.2739,,ablation:A9 inverse or Wiener on blurred images?
+R0261,2026-12-04,M2,C,deblur,motion-blurred input,"psf=motion 9 px, noise sigma=2, wiener K=0.01",1,dev,303,5.87,0.2502,0.2838,,ablation:A9 inverse or Wiener on blurred images?
+R0262,2026-12-04,M2,C,deblur,motion-blurred input,"psf=motion 9 px, noise sigma=2, wiener K=0.01",2,dev,303,5.9,0.2713,0.2937,,ablation:A9 inverse or Wiener on blurred images?
+R0263,2026-12-04,M2,C,deblur,blurred + Wiener K=0.01,"psf=motion 9 px, noise sigma=2, wiener K=0.01",0,dev,303,8.35,0.3414,0.396,,ablation:A9 inverse or Wiener on blurred images?
+R0264,2026-12-04,M2,C,deblur,blurred + Wiener K=0.01,"psf=motion 9 px, noise sigma=2, wiener K=0.01",1,dev,303,8.87,0.3359,0.3894,,ablation:A9 inverse or Wiener on blurred images?
+R0265,2026-12-04,M2,C,deblur,blurred + Wiener K=0.01,"psf=motion 9 px, noise sigma=2, wiener K=0.01",2,dev,303,9.31,0.3323,0.3993,,ablation:A9 inverse or Wiener on blurred images?
