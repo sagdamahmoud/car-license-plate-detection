@@ -1,0 +1,4 @@
+ablation,question,variant,params,mean_iou,std_over_seeds,det_rate,ms_per_image
+A2,mean or median under salt-and-pepper p=0.05?,"noisy, no pre-filter",reference,0.3220375395520912,0.023855965785376382,0.38943894389438943,10.777464826182653
+A2,mean or median under salt-and-pepper p=0.05?,noisy + mean 3x3,prefilter=mean,0.3371632958873973,0.010351050210248392,0.3927392739273927,10.188114026402653
+A2,mean or median under salt-and-pepper p=0.05?,noisy + median 3x3,prefilter=median,0.3482181306024941,0.0047643686473812265,0.4004400440044004,9.912169365236515

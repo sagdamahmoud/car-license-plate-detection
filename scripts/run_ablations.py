@@ -1,0 +1,103 @@
+"""Week 13 ablations (W13-T1) on the DEV set. Each answers ONE question with everything
+else fixed at the reference Pipeline C. Every run is logged (notes = 'ablation:A<n>')
+and every ablation writes experiments/w13_<id>.csv.
+
+Usage: python -m scripts.run_ablations [--only A1 A2 ...]
+
+    A1 (M2) with vs without histogram equalization before the edge detector
+    A2 (M2) mean vs median pre-filter under salt-and-pepper noise (3 seeds)
+    A3 (M3) spatial vs frequency-domain smoothing
+    A4 (M3) Sobel-x vs LoG, each with fixed / Otsu / adaptive threshold
+    A5 (M4) with vs without morphology
+    A6 (M4) opening-then-closing vs closing-then-opening
+    A7 (M1) Hough: remove long straight lines before grouping
+    A8 (M1) row edge linking vs morphological closing
+    A9 (M2) inverse vs Wiener filtering of artificially blurred images (PSNR + IoU)
+"""
+import argparse
+import os
+import sys
+import time
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from src import data, metrics  # noqa: E402
+from src import restoration as rest  # noqa: E402
+from src.experiment_log import log_run  # noqa: E402
+from src.pipeline import run_config  # noqa: E402
+from scripts.run_studies import NOISE, OUT, REF, dev_images  # noqa: E402
+
+
+def run(cfg, transform=None):
+    """Run cfg on all dev images (optionally degraded): mean IoU, det rate, seconds."""
+    ious, t0 = [], time.perf_counter()
+    for _, gray, gt in dev_images():
+        g = gray if transform is None else transform(gray)
+        ious.append(metrics.image_iou(run_config(g, cfg), gt))
+    ious = np.array(ious)
+    return float(ious.mean()), float((ious >= .5).mean()), time.perf_counter() - t0
+
+
+def ablation(aid, question, author, stage, variants, seeds=None, transform=None):
+    """variants: [(label, change)]. With seeds, transform(gray, seed) degrades the input
+    and the result is mean +- std over the seeds."""
+    rows = []
+    for label, change in variants:
+        cfg = {**REF, **change}
+        params = ", ".join(f"{k}={v}" for k, v in change.items()) or "reference"
+        if seeds is None:
+            m, d, sec = run(cfg)
+            ms, ds = [m], [d]
+        else:
+            res = [run(cfg, lambda g, s=s: transform(g, s)) for s in seeds]
+            ms, ds, sec = [r[0] for r in res], [r[1] for r in res], sum(r[2] for r in res)
+        for i, (m, d) in enumerate(zip(ms, ds)):
+            log_run(author=author, pipeline="C", stage=stage, method=label, params=params,
+                    seed=0 if seeds is None else seeds[i], split="dev",
+                    n_images=len(dev_images()), time_s=round(sec / len(ms), 2),
+                    mean_iou=round(m, 4), det_rate=round(d, 4),
+                    notes=f"ablation:{aid} {question}")
+        rows.append(dict(ablation=aid, question=question, variant=label, params=params,
+                         mean_iou=np.mean(ms), std_over_seeds=np.std(ms) if seeds else np.nan,
+                         det_rate=np.mean(ds), ms_per_image=1000 * sec / len(ms)
+                         / len(dev_images())))
+        print(f"  {aid} {label:40s} IoU={np.mean(ms):.3f}"
+              + (f" +- {np.std(ms):.3f}" if seeds else "") + f" det={100 * np.mean(ds):.1f}%")
+    pd.DataFrame(rows).to_csv(OUT / f"w13_{aid}.csv", index=False)
+
+
+def a1():
+    ablation("A1", "does histogram equalization help?", "M2", "enhancement",
+             [("without (reference)", {}), ("with equalization", {"enhance": "equalize"})])
+
+
+def a2():
+    sp = NOISE["salt_pepper"][1]  # middle level, p = 0.05
+    ablation("A2", f"mean or median under salt-and-pepper p={sp}?", "M2", "restoration",
+             [("noisy, no pre-filter", {}),
+              ("noisy + mean 3x3", {"prefilter": "mean"}),
+              ("noisy + median 3x3", {"prefilter": "median"})],
+             seeds=NOISE["seeds"],
+             transform=lambda g, s: data.degrade(g, "salt_pepper", sp, s))
+    # PSNR of the two filters on the same noisy images (first 60 dev images, 3 seeds)
+    rows = []
+    for s in NOISE["seeds"]:
+        for _, g, _ in dev_images()[:60]:
+            n = data.degrade(g, "salt_pepper", sp, s)
+            rows.append(dict(seed=s, noisy=metrics.psnr(g, n),
+                             mean=metrics.psnr(g, rest.arithmetic_mean(n, 3)),
+                             median=metrics.psnr(g, rest.median_filter(n, 3))))
+    pd.DataFrame(rows).groupby("seed").mean().to_csv(OUT / "w13_A2_psnr.csv")
+
+
+ALL = dict(A1=a1, A2=a2)
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", nargs="+", default=list(ALL))
+    for k in ap.parse_args().only:
+        print(f"[{k}]")
+        ALL[k]()

@@ -1,0 +1,3 @@
+ablation,question,variant,params,mean_iou,std_over_seeds,det_rate,ms_per_image
+A1,does histogram equalization help?,without (reference),reference,0.39443653753138896,,0.46864686468646866,68.40116075247529
+A1,does histogram equalization help?,with equalization,enhance=equalize,0.34461205842672826,,0.39933993399339934,9.285053607260652
