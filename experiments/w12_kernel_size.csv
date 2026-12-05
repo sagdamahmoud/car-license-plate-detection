@@ -1,0 +1,4 @@
+study,method,params,mean_iou,det_rate,ms_per_image
+kernel_size,gaussian 3x3,"smooth=gaussian, ksize=3",0.37741935653530145,0.44884488448844884,8.761479016501871
+kernel_size,gaussian 5x5,"smooth=gaussian, ksize=5",0.39443653753138896,0.46864686468646866,7.645020019801732
+kernel_size,gaussian 7x7,"smooth=gaussian, ksize=7",0.36601926632925946,0.4158415841584158,8.801982940594796
