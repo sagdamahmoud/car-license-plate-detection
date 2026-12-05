@@ -72,3 +72,44 @@ FILTERS = {
     "median": median_filter, "max": max_filter, "min": min_filter,
     "midpoint": midpoint_filter, "alpha_trimmed": alpha_trimmed_mean,
 }
+
+
+# --------------------------------------------------------------- deblurring (A9)
+def gaussian_psf(size=15, sigma=2.0):
+    """Normalised Gaussian point-spread function (size x size)."""
+    ax = np.arange(size) - size // 2
+    g = np.exp(-(ax[:, None] ** 2 + ax[None, :] ** 2) / (2 * sigma ** 2))
+    return g / g.sum()
+
+
+def motion_psf(length=9):
+    """Horizontal motion blur over `length` pixels (1 x length line)."""
+    return np.full((1, length), 1.0 / length)
+
+
+def _psf_otf(psf, shape):
+    """PSF zero-padded to `shape` with its centre moved to (0, 0); returns its DFT."""
+    pad = np.zeros(shape)
+    pad[:psf.shape[0], :psf.shape[1]] = psf
+    pad = np.roll(pad, (-(psf.shape[0] // 2), -(psf.shape[1] // 2)), axis=(0, 1))
+    return np.fft.fft2(pad)
+
+
+def blur(img, psf):
+    """Circular convolution with the PSF through the DFT (the degradation model g = h * f)."""
+    spectrum = np.fft.fft2(img.astype(np.float64)) * _psf_otf(psf, img.shape)
+    return np.real(np.fft.ifft2(spectrum))
+
+
+def inverse_filter(g, psf, eps=1e-3):
+    """F = G / H, with |H| clipped at eps to avoid division by ~0. Returns uint8."""
+    h = _psf_otf(psf, g.shape)
+    h_safe = np.where(np.abs(h) < eps, eps, h)
+    return _u8(np.real(np.fft.ifft2(np.fft.fft2(g.astype(np.float64)) / h_safe)))
+
+
+def wiener_filter(g, psf, k=0.01):
+    """Wiener deconvolution F = conj(H) G / (|H|^2 + K); K ~ noise-to-signal ratio."""
+    h = _psf_otf(psf, g.shape)
+    f = np.conj(h) * np.fft.fft2(g.astype(np.float64)) / (np.abs(h) ** 2 + k)
+    return _u8(np.real(np.fft.ifft2(f)))
