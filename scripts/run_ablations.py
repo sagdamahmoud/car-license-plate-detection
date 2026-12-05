@@ -112,7 +112,23 @@ def a4():
     ablation("A4", "Sobel-x or LoG, and which threshold?", "M3", "edges", v)
 
 
-ALL = dict(A1=a1, A2=a2, A3=a3, A4=a4)
+def a5():
+    ablation("A5", "is morphology needed?", "M4", "morphology",
+             [("with morphology (reference)", {}),
+              ("no closing/opening, same rules + score", {"closings": [None],
+                                                          "open_size": 0}),
+              ("no morphology, largest object (= B's selection)",
+               {"closings": [None], "open_size": 0, "select": "largest",
+                "thresh_mult": [1.0]})])
+
+
+def a6():
+    ablation("A6", "close then open, or open then close?", "M4", "morphology",
+             [("closing then opening (reference)", {}),
+              ("opening then closing", {"order": "open_close"})])
+
+
+ALL = dict(A1=a1, A2=a2, A3=a3, A4=a4, A5=a5, A6=a6)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

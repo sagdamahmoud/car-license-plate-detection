@@ -236,3 +236,8 @@ R0234,2026-12-04,M3,C,edges,Sobel-x + adaptive,"edge=sobel_x, threshold=adaptive
 R0235,2026-12-04,M3,C,edges,LoG + fixed t=100,"edge=log, threshold=fixed, t=100",0,dev,303,2.94,0.3578,0.4059,,"ablation:A4 Sobel-x or LoG, and which threshold?"
 R0236,2026-12-04,M3,C,edges,LoG + Otsu,edge=log,0,dev,303,2.8,0.3275,0.3795,,"ablation:A4 Sobel-x or LoG, and which threshold?"
 R0237,2026-12-04,M3,C,edges,LoG + adaptive,"edge=log, threshold=adaptive",0,dev,303,1.3,0.0006,0.0,,"ablation:A4 Sobel-x or LoG, and which threshold?"
+R0238,2026-12-04,M4,C,morphology,with morphology (reference),reference,0,dev,303,2.83,0.3944,0.4686,,ablation:A5 is morphology needed?
+R0239,2026-12-04,M4,C,morphology,"no closing/opening, same rules + score","closings=[None], open_size=0",0,dev,303,1.33,0.0339,0.0066,,ablation:A5 is morphology needed?
+R0240,2026-12-04,M4,C,morphology,"no morphology, largest object (= B's selection)","closings=[None], open_size=0, select=largest, thresh_mult=[1.0]",0,dev,303,0.82,0.0329,0.0099,,ablation:A5 is morphology needed?
+R0241,2026-12-04,M4,C,morphology,closing then opening (reference),reference,0,dev,303,2.87,0.3944,0.4686,,"ablation:A6 close then open, or open then close?"
+R0242,2026-12-04,M4,C,morphology,opening then closing,order=open_close,0,dev,303,2.89,0.2446,0.2574,,"ablation:A6 close then open, or open then close?"

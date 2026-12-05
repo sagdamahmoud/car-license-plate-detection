@@ -1,0 +1,4 @@
+ablation,question,variant,params,mean_iou,std_over_seeds,det_rate,ms_per_image
+A5,is morphology needed?,with morphology (reference),reference,0.39443653753138896,,0.46864686468646866,9.34179737953794
+A5,is morphology needed?,"no closing/opening, same rules + score","closings=[None], open_size=0",0.03393766677194312,,0.006600660066006601,4.405001689768985
+A5,is morphology needed?,"no morphology, largest object (= B's selection)","closings=[None], open_size=0, select=largest, thresh_mult=[1.0]",0.03289032140805222,,0.009900990099009901,2.6922485610561404

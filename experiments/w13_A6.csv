@@ -1,0 +1,3 @@
+ablation,question,variant,params,mean_iou,std_over_seeds,det_rate,ms_per_image
+A6,"close then open, or open then close?",closing then opening (reference),reference,0.39443653753138896,,0.46864686468646866,9.45624830033006
+A6,"close then open, or open then close?",opening then closing,order=open_close,0.2446162533297374,,0.25742574257425743,9.553047376237735
